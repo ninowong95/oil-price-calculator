@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
@@ -133,7 +133,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 560px;
+      min-width: 640px;
       font-size: 0.9rem;
     }
 
@@ -156,6 +156,17 @@
     .price-cell {
       font-weight: 700;
       font-size: 1rem;
+    }
+
+    .net-main {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .net-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .promo-note {
@@ -184,6 +195,15 @@
       padding: 12px 14px;
       border-radius: 8px;
       margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
       font-size: 0.88rem;
     }
 
@@ -224,6 +244,23 @@
       <div id="pricesContainer" class="empty">載入中…</div>
     </section>
 
+    <!-- Snapshot 優惠後油價對比 -->
+    <section class="card">
+      <h2>
+        <span>優惠後油價（Snapshot 計算結果）</span>
+        <span class="badge" id="netMetaBadge">尚未計算</span>
+      </h2>
+      <div class="filter-row">
+        <label for="gradeFilter">油種篩選：</label>
+        <select id="gradeFilter">
+          <option value="ALL">全部油種</option>
+          <option value="Standard">Standard (平油)</option>
+          <option value="Premium">Premium (貴油)</option>
+        </select>
+      </div>
+      <div id="netPricesContainer" class="empty">載入中…</div>
+    </section>
+
     <!-- 優惠橫向對比 -->
     <section class="card">
       <h2>
@@ -251,22 +288,20 @@
     const statusBar = document.getElementById('statusBar');
     const setupBox = document.getElementById('setupBox');
     const versionSelect = document.getElementById('versionSelect');
+    const gradeFilter = document.getElementById('gradeFilter');
     const refreshBtn = document.getElementById('refreshBtn');
     const updateBtn = document.getElementById('updateBtn');
     const metaInfo = document.getElementById('metaInfo');
     const priceDateBadge = document.getElementById('priceDateBadge');
+    const netMetaBadge = document.getElementById('netMetaBadge');
     const promoCountBadge = document.getElementById('promoCountBadge');
     const pricesContainer = document.getElementById('pricesContainer');
+    const netPricesContainer = document.getElementById('netPricesContainer');
     const promosContainer = document.getElementById('promosContainer');
 
     function showStatus(msg, type = 'info') {
       statusBar.textContent = msg;
       statusBar.className = `status show ${type}`;
-    }
-
-    function clearStatus() {
-      statusBar.className = 'status';
-      statusBar.textContent = '';
     }
 
     function isPlaceholderUrl() {
@@ -295,10 +330,22 @@
         .replace(/"/g, '&quot;');
     }
 
+    function parsePayload(snap) {
+      if (!snap || !snap.payload_json) return null;
+      try {
+        return typeof snap.payload_json === 'string'
+          ? JSON.parse(snap.payload_json)
+          : snap.payload_json;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function loadData() {
       if (isPlaceholderUrl()) {
         setupBox.style.display = 'block';
         pricesContainer.textContent = '請先設定 API_URL。';
+        netPricesContainer.textContent = '請先設定 API_URL。';
         promosContainer.textContent = '請先設定 API_URL。';
         return;
       }
@@ -336,10 +383,9 @@
 
       updateBtn.disabled = true;
       refreshBtn.disabled = true;
-      showStatus('正在從消委會抓取最新油價並寫入 Google Sheet…', 'info');
+      showStatus('正在從消委會抓取最新油價、計算優惠後油價並寫入 Snapshot…', 'info');
 
       try {
-        // 用 text/plain 避開 Google Apps Script CORS preflight 限制
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -363,7 +409,6 @@
       const prevValue = versionSelect.value;
       versionSelect.innerHTML = '<option value="latest">最新資料 (Live Sheet)</option>';
 
-      // 倒序顯示最新 snapshot 喺最頂
       const sorted = [...appState.snapshots].reverse();
       sorted.forEach((snap, idx) => {
         const opt = document.createElement('option');
@@ -380,7 +425,6 @@
     }
 
     function getLatestPricesMap(priceRows) {
-      // 按日期排序，令每間油公司 × 油種取最新一筆
       const sorted = [...priceRows].sort((a, b) => {
         const da = normalizeDate(a.date);
         const db = normalizeDate(b.date);
@@ -405,21 +449,28 @@
       const selected = versionSelect.value;
       let pricesToShow = appState.prices;
       let promosToShow = appState.promotions;
+      let netPricesToShow = [];
+      let litersBasis = null;
       let modeLabel = '最新資料 (Live Sheet)';
 
       if (selected !== 'latest') {
         const snap = appState.snapshots.find(s => String(s.snapshot_id) === selected);
-        if (snap && snap.payload_json) {
-          try {
-            const payload = typeof snap.payload_json === 'string'
-              ? JSON.parse(snap.payload_json)
-              : snap.payload_json;
-            pricesToShow = Array.isArray(payload.prices) ? payload.prices : [];
-            promosToShow = Array.isArray(payload.promotions) ? payload.promotions : [];
-            modeLabel = `歷史快照：${normalizeDate(snap.date)} (${snap.version || ''})`;
-          } catch (e) {
-            showStatus('此快照 JSON 解析失敗，已顯示原始資料。', 'error');
-          }
+        const payload = parsePayload(snap);
+        if (snap && payload) {
+          pricesToShow = Array.isArray(payload.prices) ? payload.prices : [];
+          promosToShow = Array.isArray(payload.promotions) ? payload.promotions : [];
+          netPricesToShow = Array.isArray(payload.net_prices) ? payload.net_prices : [];
+          litersBasis = payload.liters_basis ?? null;
+          modeLabel = `歷史快照：${normalizeDate(snap.date)} (${snap.version || ''})`;
+        } else if (snap) {
+          showStatus('此快照 JSON 解析失敗，已顯示原始資料。', 'error');
+        }
+      } else if (appState.snapshots.length > 0) {
+        const latestSnap = appState.snapshots[appState.snapshots.length - 1];
+        const latestPayload = parsePayload(latestSnap);
+        if (latestPayload && Array.isArray(latestPayload.net_prices)) {
+          netPricesToShow = latestPayload.net_prices;
+          litersBasis = latestPayload.liters_basis ?? null;
         }
       }
 
@@ -428,7 +479,8 @@
       priceDateBadge.textContent = latestDate ? `油價日期：${latestDate}` : '無日期';
 
       renderPricesTable(map);
-      renderPromosTable(promosToShow, map);
+      renderNetPricesTable(netPricesToShow, litersBasis);
+      renderPromosTable(promosToShow);
     }
 
     function renderPricesTable(priceMap) {
@@ -460,7 +512,87 @@
       pricesContainer.innerHTML = hasAny ? html : '<div class="empty">暫無油價資料</div>';
     }
 
-    function renderPromosTable(promoRows, priceMap) {
+    function renderNetPricesTable(netRows, litersBasis) {
+      const selectedGrade = gradeFilter.value;
+      const filtered = (Array.isArray(netRows) ? netRows : []).filter(r => {
+        if (!STATIONS.includes(String(r.station || '').trim())) return false;
+        if (selectedGrade !== 'ALL' && String(r.grade || '').trim() !== selectedGrade) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        netMetaBadge.textContent = 'Snapshot 未含 net_prices';
+        netPricesContainer.innerHTML = '<div class="empty">此快照未包含優惠後油價資料，請按 Update 產生新 Snapshot。</div>';
+        return;
+      }
+
+      netMetaBadge.textContent = litersBasis
+        ? `${filtered.length} 筆計算（送券按 ${litersBasis}L 攤分）`
+        : `${filtered.length} 筆計算`;
+
+      // 按 day_type + grade 分組做橫向對比
+      const groupKeys = [];
+      filtered.forEach(r => {
+        const dt = String(r.day_type || '其他').trim();
+        const gr = String(r.grade || 'Standard').trim();
+        const key = `${dt}__${gr}`;
+        if (!groupKeys.includes(key)) groupKeys.push(key);
+      });
+
+      let html = '<table><thead><tr><th class="left">日子 / 油種</th>';
+      STATIONS.forEach(s => { html += `<th>${s}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      groupKeys.forEach(key => {
+        const [dt, gr] = key.split('__');
+        const cellItemsByStation = STATIONS.map(station =>
+          filtered.filter(
+            r => String(r.station || '').trim() === station &&
+                 String(r.day_type || '其他').trim() === dt &&
+                 String(r.grade || 'Standard').trim() === gr
+          )
+        );
+
+        const allEffective = cellItemsByStation.flat().map(x => parseFloat(x.effective_price)).filter(v => !isNaN(v));
+        const minEffective = allEffective.length ? Math.min(...allEffective) : null;
+
+        html += `<tr><td class="left"><strong>${escapeHtml(dt)}</strong><div class="promo-note">${escapeHtml(gr)}</div></td>`;
+
+        cellItemsByStation.forEach(items => {
+          if (!items.length) {
+            html += '<td>—</td>';
+            return;
+          }
+          const content = items.map(item => {
+            const afterDisc = parseFloat(item.after_disc_price);
+            const effective = parseFloat(item.effective_price);
+            const gift = parseFloat(item.gift_amt) || 0;
+            const mult = parseFloat(item.point_mult) || 1;
+            const isBest = minEffective !== null && !isNaN(effective) && effective === minEffective;
+
+            const effText = !isNaN(effective) ? `$${effective.toFixed(2)}/L` : '—';
+            const subParts = [];
+            if (!isNaN(afterDisc)) subParts.push(`即減 $${afterDisc.toFixed(2)}`);
+            if (gift > 0) subParts.push(`送 $${gift}`);
+            if (mult > 1) subParts.push(`${mult}x 分`);
+
+            return `<div class="${isBest ? 'best' : ''}" style="padding:4px 6px;border-radius:6px;">
+              <div class="net-main">折實 ${effText}</div>
+              <div class="net-sub">${escapeHtml(subParts.join('｜'))}</div>
+            </div>`;
+          }).join('<hr style="border:none;border-top:1px dashed #e5e7eb;margin:6px 0;">');
+
+          html += `<td>${content}</td>`;
+        });
+
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      netPricesContainer.innerHTML = html;
+    }
+
+    function renderPromosTable(promoRows) {
       const activeRows = promoRows.filter(r => {
         if (r.active === false || String(r.active).toLowerCase() === 'false') return false;
         return STATIONS.includes(String(r.station || '').trim());
@@ -472,7 +604,6 @@
         return;
       }
 
-      // 依 day_type 分組，橫向顯示 Esso / Shell / Caltex
       const dayTypes = [];
       activeRows.forEach(r => {
         const dt = String(r.day_type || '其他').trim();
@@ -522,6 +653,7 @@
     }
 
     versionSelect.addEventListener('change', renderSelectedVersion);
+    gradeFilter.addEventListener('change', renderSelectedVersion);
     refreshBtn.addEventListener('click', loadData);
     updateBtn.addEventListener('click', triggerUpdateFromCC);
 
