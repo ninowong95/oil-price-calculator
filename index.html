@@ -1,240 +1,531 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>香港三類油站折扣即時比價</title>
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="油價比價">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港油價及優惠對比</title>
   <style>
-    :root { --primary:#007aff; --bg:#f2f2f7; --card:#fff; --border:#e5e5ea; }
-    body { margin:0; padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; background:var(--bg); color:#1c1c1e; }
-    .header { text-align:center; padding:8px 0 4px; }
-    .header h1 { font-size:18px; margin:0; }
-    .top-bar { display:flex; justify-content:space-between; align-items:center; background:var(--card); border-radius:12px; padding:8px 12px; margin:6px 0 10px; box-shadow:0 2px 6px rgba(0,0,0,.05); gap:8px; }
-    .version-tag { font-size:12px; color:#8e8e93; font-weight:600; }
-    .btn { border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; }
-    .btn-gray { background:#e5e5ea; color:#1c1c1e; }
-    .btn-primary { background:var(--primary); color:#fff; }
-    .top3-card { background:#1c1c1e; color:#fff; border-radius:12px; padding:12px 10px; margin-bottom:12px; }
-    .top3-card h2 { font-size:13px; color:#ffd60a; margin:0 0 8px; text-align:center; border-bottom:1px solid #38383a; padding-bottom:4px; }
-    .top3-grid { display:flex; gap:6px; }
-    .top3-col { flex:1; background:#2c2c2e; border-radius:8px; padding:8px 6px; text-align:center; }
-    .top3-badge { font-size:11px; font-weight:700; padding:2px 5px; border-radius:4px; display:inline-block; margin-bottom:4px; }
-    .b1 { background:#ffd700; color:#000; } .b2 { background:#c0c0c0; color:#000; } .b3 { background:#cd7f32; color:#fff; }
-    .top3-price { color:#30d158; font-weight:700; font-size:12px; margin-top:4px; }
-    .top3-pts { color:#ffd60a; font-size:11px; }
-    .brands { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
-    .brand-card { background:var(--card); border-radius:12px; padding:12px; flex:0 0 95%; max-width:480px; scroll-snap-align:start; box-sizing:border-box; }
-    @media (min-width:768px) { .brand-card { flex:1; } }
-    .brand-header { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--border); padding-bottom:8px; margin-bottom:8px; }
-    .brand-title { font-size:16px; font-weight:700; }
-    .caltex { color:#d32f2f; } .shell { color:#d6a100; } .esso { color:#003399; }
-    .price-box { background:#f8f9fa; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-bottom:10px; display:flex; justify-content:space-around; align-items:center; gap:6px; }
-    .price-box input { width:64px; padding:3px 5px; border:1px solid var(--border); border-radius:6px; text-align:right; font-weight:700; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th,td { padding:6px 2px; text-align:center; }
-    th { color:#8e8e93; border-bottom:1px solid var(--border); font-size:11px; }
-    td.day,td.promo { text-align:left; }
-    tr.edit-row { cursor:pointer; background:#f0f8ff; outline:1px dashed var(--primary); }
-    .price { color:#30d158; font-weight:700; }
-    .pts { color:#d6a100; font-weight:700; }
-    .disc { color:#ff9500; font-weight:700; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; justify-content:center; align-items:center; z-index:99; }
-    .modal-bg.open { display:flex; }
-    .modal { background:#fff; width:90%; max-width:360px; border-radius:14px; padding:16px; max-height:80vh; overflow-y:auto; }
-    .field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
-    .field input { padding:8px; border:1px solid var(--border); border-radius:8px; }
-    .sheet-item { display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px; font-size:13px; }
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, button {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.info { background: #dbeafe; color: #1e40af; }
+    .status.success { background: var(--green-bg); color: var(--green-text); }
+    .status.error { background: var(--red-bg); color: var(--red-text); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+
+    td.left, th.left {
+      text-align: left;
+    }
+
+    .price-cell {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .promo-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .best {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 16px 0;
+      text-align: center;
+    }
+
+    .setup-box {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid #fcd34d;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      header { flex-direction: column; align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
-  <div class="header"><h1>⛽ 3大油站每日價錢比價</h1></div>
-  <div class="top-bar">
-    <button class="btn btn-gray" onclick="openHistory()">📜 歷史分頁</button>
-    <div class="version-tag"><span id="versionDate">--------</span> (<span id="activeSheet">TEMPLATE</span>)</div>
-    <button class="btn btn-primary" onclick="doRefresh()">🔄 <span id="refreshLabel">Refresh</span></button>
-  </div>
-
-  <div class="top3-card">
-    <h2>🏆 最平 3 個入油方案 (Google Sheet 計算)</h2>
-    <div class="top3-grid" id="top3Grid"></div>
-  </div>
-
-  <div class="brands" id="brandsContainer"></div>
-
-  <div class="modal-bg" id="editModal">
-    <div class="modal">
-      <h3>修改優惠方案 (寫入 Sheet)</h3>
-      <input type="hidden" id="mId"><input type="hidden" id="mBrand">
-      <div class="field"><label>日/活動</label><input id="mDay"></div>
-      <div class="field"><label>優惠方案</label><input id="mPromo"></div>
-      <div class="field"><label>直減 ($/L)</label><input type="number" step="0.1" id="mDisc"></div>
-      <div class="field"><label>贈送金額 ($)</label><input type="number" step="10" id="mGift"></div>
-      <div class="field"><label>積分倍數</label><input type="number" step="1" id="mMult"></div>
-      <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;"><input type="checkbox" id="mUpgrade"> 免費升級</label>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn btn-gray" onclick="closeModal('editModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveRow()">儲存</button>
+  <div class="container">
+    <header>
+      <div>
+        <h1>香港油價及優惠對比</h1>
+        <p class="subtitle" id="metaInfo">尚未載入資料</p>
       </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="historyModal">
-    <div class="modal">
-      <h3>📜 Google Sheet 日期分頁</h3>
-      <div id="sheetList"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
-        <button class="btn btn-gray" onclick="closeModal('historyModal')">關閉</button>
+      <div class="controls">
+        <select id="versionSelect" title="選擇歷史版本">
+          <option value="latest">最新資料 (Live Sheet)</option>
+        </select>
+        <button id="refreshBtn" type="button">重新載入</button>
+        <button id="updateBtn" type="button" class="primary">Update（從消委會更新並存檔）</button>
       </div>
+    </header>
+
+    <div id="setupBox" class="setup-box" style="display:none;">
+      請先喺 <code>index.html</code> 內將 <code>API_URL</code> 換成你嘅 Google Apps Script Web App <code>/exec</code> 網址。
     </div>
+
+    <div id="statusBar" class="status"></div>
+
+    <!-- 牌價橫向對比 -->
+    <section class="card">
+      <h2>
+        <span>基本牌價對比（每公升 HK$）</span>
+        <span class="badge" id="priceDateBadge">—</span>
+      </h2>
+      <div id="pricesContainer" class="empty">載入中…</div>
+    </section>
+
+    <!-- 優惠橫向對比 -->
+    <section class="card">
+      <h2>
+        <span>各油公司優惠一覽（Esso / Shell / Caltex）</span>
+        <span class="badge" id="promoCountBadge">0 筆優惠</span>
+      </h2>
+      <div id="promosContainer" class="empty">載入中…</div>
+    </section>
   </div>
 
   <script>
-    const GAS_URL = https://script.google.com/macros/s/AKfycbwDoIaQuAl9XIrKsgSp8YQmYheH9g2ByI6yAF8u-5MOqou0bZSm0UXBWDmFx0AWyEJlQg/exec;
-    const BRAND_META = [
-      { key:"caltex", name:"Caltex 加德士", icon:"★", cls:"caltex" },
-      { key:"shell",  name:"Shell 殼牌",     icon:"🐚", cls:"shell" },
-      { key:"esso",   name:"Esso 埃索",      icon:"E", cls:"esso" }
-    ];
+    // ====== 請喺呢度貼上你嘅 Google Apps Script Web App (/exec) 網址 ======
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyIvMuc7uvrvu4rvprgL1KUtcNi1CA5w-Z9bsJeGa7i3RrYBVMSGfcBW-Tyi8fAF32e/exec';
+    // =====================================================================
 
-    let state = null;
-    const editing = { caltex:false, shell:false, esso:false };
+    const STATIONS = ['Esso', 'Shell', 'Caltex'];
+    const GRADES = ['Standard', 'Premium'];
 
-    async function apiGet(sheet="") {
-      const url = sheet ? `${GAS_URL}?sheet=${encodeURIComponent(sheet)}` : GAS_URL;
-      const res = await fetch(url);
-      const json = await res.json();
-      state = json.data;
-      render();
+    let appState = {
+      prices: [],
+      promotions: [],
+      snapshots: []
+    };
+
+    const statusBar = document.getElementById('statusBar');
+    const setupBox = document.getElementById('setupBox');
+    const versionSelect = document.getElementById('versionSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const updateBtn = document.getElementById('updateBtn');
+    const metaInfo = document.getElementById('metaInfo');
+    const priceDateBadge = document.getElementById('priceDateBadge');
+    const promoCountBadge = document.getElementById('promoCountBadge');
+    const pricesContainer = document.getElementById('pricesContainer');
+    const promosContainer = document.getElementById('promosContainer');
+
+    function showStatus(msg, type = 'info') {
+      statusBar.textContent = msg;
+      statusBar.className = `status show ${type}`;
     }
 
-    async function apiPost(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      state = json.data;
-      render();
+    function clearStatus() {
+      statusBar.className = 'status';
+      statusBar.textContent = '';
     }
 
-    async function doRefresh() {
-      const lbl = document.getElementById("refreshLabel");
-      lbl.textContent = "更新中...";
+    function isPlaceholderUrl() {
+      return !API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID');
+    }
+
+    function normalizeDate(val) {
+      if (!val) return '';
+      const s = String(val);
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(val);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      return s;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadData() {
+      if (isPlaceholderUrl()) {
+        setupBox.style.display = 'block';
+        pricesContainer.textContent = '請先設定 API_URL。';
+        promosContainer.textContent = '請先設定 API_URL。';
+        return;
+      }
+      setupBox.style.display = 'none';
+      showStatus('正在從 Google Sheet 讀取資料…', 'info');
+      refreshBtn.disabled = true;
+
       try {
-        await apiPost({ action: "refresh" });
-        alert("✅ 已更新油價並於 Google Sheet 開啟當日分頁");
-      } finally {
-        lbl.textContent = "Refresh";
-      }
-    }
+        const res = await fetch(`${API_URL}?action=all&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.ok === false) throw new Error(data.error || '讀取失敗');
 
-    async function pushPrices() {
-      const prices = {};
-      for (const b of BRAND_META) {
-        prices[b.key] = {
-          pPremium: Number(document.getElementById(`${b.key}-prem`).value) || 0,
-          pStandard: Number(document.getElementById(`${b.key}-std`).value) || 0
+        appState = {
+          prices: Array.isArray(data.prices) ? data.prices : [],
+          promotions: Array.isArray(data.promotions) ? data.promotions : [],
+          snapshots: Array.isArray(data.snapshots) ? data.snapshots : []
         };
+
+        populateVersionSelect();
+        renderSelectedVersion();
+        showStatus('已載入最新 Google Sheet 資料。', 'success');
+      } catch (err) {
+        showStatus(`讀取失敗：${err.message}`, 'error');
+      } finally {
+        refreshBtn.disabled = false;
       }
-      await apiPost({ action: "updatePrices", sheet: state.activeSheet, prices });
     }
 
-    function openEdit(brandKey, id) {
-      if (!editing[brandKey]) return;
-      const item = state.brands[brandKey].find(x => x.id === id);
-      if (!item) return;
-      document.getElementById("mId").value = item.id;
-      document.getElementById("mBrand").value = brandKey;
-      document.getElementById("mDay").value = item.day;
-      document.getElementById("mPromo").value = item.promo;
-      document.getElementById("mDisc").value = item.disc;
-      document.getElementById("mGift").value = item.gift;
-      document.getElementById("mMult").value = item.ptsMult;
-      document.getElementById("mUpgrade").checked = !!item.freeUpgrade;
-      document.getElementById("editModal").classList.add("open");
+    async function triggerUpdateFromCC() {
+      if (isPlaceholderUrl()) {
+        showStatus('請先設定 API_URL 先可以按 Update。', 'error');
+        return;
+      }
+
+      updateBtn.disabled = true;
+      refreshBtn.disabled = true;
+      showStatus('正在從消委會抓取最新油價並寫入 Google Sheet…', 'info');
+
+      try {
+        // 用 text/plain 避開 Google Apps Script CORS preflight 限制
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updateFromCC' })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.error || '更新失敗');
+
+        showStatus(`更新成功！已儲存快照版本：${result.version || result.date}`, 'success');
+        await loadData();
+      } catch (err) {
+        showStatus(`更新失敗：${err.message}`, 'error');
+      } finally {
+        updateBtn.disabled = false;
+        refreshBtn.disabled = false;
+      }
     }
 
-    async function saveRow() {
-      const brandKey = document.getElementById("mBrand").value;
-      const item = {
-        id: document.getElementById("mId").value,
-        day: document.getElementById("mDay").value,
-        promo: document.getElementById("mPromo").value,
-        disc: Number(document.getElementById("mDisc").value) || 0,
-        gift: Number(document.getElementById("mGift").value) || 0,
-        ptsMult: Number(document.getElementById("mMult").value) || 1,
-        freeUpgrade: document.getElementById("mUpgrade").checked
-      };
-      closeModal("editModal");
-      await apiPost({ action: "updateRow", sheet: state.activeSheet, item });
+    function populateVersionSelect() {
+      const prevValue = versionSelect.value;
+      versionSelect.innerHTML = '<option value="latest">最新資料 (Live Sheet)</option>';
+
+      // 倒序顯示最新 snapshot 喺最頂
+      const sorted = [...appState.snapshots].reverse();
+      sorted.forEach((snap, idx) => {
+        const opt = document.createElement('option');
+        const id = snap.snapshot_id || `snap_${idx}`;
+        const labelDate = normalizeDate(snap.date || snap.saved_at) || snap.version || id;
+        opt.value = id;
+        opt.textContent = `快照：${labelDate} (${snap.version || ''})`;
+        versionSelect.appendChild(opt);
+      });
+
+      if ([...versionSelect.options].some(o => o.value === prevValue)) {
+        versionSelect.value = prevValue;
+      }
     }
 
-    function openHistory() {
-      const list = document.getElementById("sheetList");
-      const tabs = ["TEMPLATE", ...(state.dateSheets || [])];
-      list.innerHTML = tabs.map(t => `
-        <div class="sheet-item">
-          <span>${t}</span>
-          <button class="btn btn-primary" onclick="closeModal('historyModal');apiGet('${t}')">載入</button>
-        </div>
-      `).join("");
-      document.getElementById("historyModal").classList.add("open");
+    function getLatestPricesMap(priceRows) {
+      // 按日期排序，令每間油公司 × 油種取最新一筆
+      const sorted = [...priceRows].sort((a, b) => {
+        const da = normalizeDate(a.date);
+        const db = normalizeDate(b.date);
+        return da.localeCompare(db);
+      });
+
+      const map = {};
+      let latestDate = '';
+      sorted.forEach(row => {
+        const station = String(row.station || '').trim();
+        const grade = String(row.grade || '').trim();
+        const val = parseFloat(row.base_price);
+        if (!station || !grade || isNaN(val)) return;
+        const key = `${station}__${grade}`;
+        map[key] = { base_price: val, date: normalizeDate(row.date), source: row.source || '' };
+        if (normalizeDate(row.date) > latestDate) latestDate = normalizeDate(row.date);
+      });
+      return { map, latestDate };
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function renderSelectedVersion() {
+      const selected = versionSelect.value;
+      let pricesToShow = appState.prices;
+      let promosToShow = appState.promotions;
+      let modeLabel = '最新資料 (Live Sheet)';
 
-    function render() {
-      if (!state) return;
-      document.getElementById("versionDate").textContent = state.versionDate;
-      document.getElementById("activeSheet").textContent = state.activeSheet;
+      if (selected !== 'latest') {
+        const snap = appState.snapshots.find(s => String(s.snapshot_id) === selected);
+        if (snap && snap.payload_json) {
+          try {
+            const payload = typeof snap.payload_json === 'string'
+              ? JSON.parse(snap.payload_json)
+              : snap.payload_json;
+            pricesToShow = Array.isArray(payload.prices) ? payload.prices : [];
+            promosToShow = Array.isArray(payload.promotions) ? payload.promotions : [];
+            modeLabel = `歷史快照：${normalizeDate(snap.date)} (${snap.version || ''})`;
+          } catch (e) {
+            showStatus('此快照 JSON 解析失敗，已顯示原始資料。', 'error');
+          }
+        }
+      }
 
-      const badges = ["b1","b2","b3"];
-      document.getElementById("top3Grid").innerHTML = (state.top3 || []).map((x, i) => `
-        <div class="top3-col">
-          <span class="top3-badge ${badges[i]}">No.${i+1}</span>
-          <div style="font-weight:700;font-size:12px;">${x.company}</div>
-          <div style="font-size:10px;color:#aaa;">${x.day}</div>
-          <div style="font-size:10px;color:#ddd;">${x.promo}</div>
-          <div class="top3-price">$${x.priceAfterPromo.toFixed(2)}/L</div>
-          <div class="top3-pts">連分:$${x.priceWithPts.toFixed(2)}</div>
-        </div>
-      `).join("");
+      const { map, latestDate } = getLatestPricesMap(pricesToShow);
+      metaInfo.textContent = `${modeLabel}｜共 ${appState.snapshots.length} 個歷史快照`;
+      priceDateBadge.textContent = latestDate ? `油價日期：${latestDate}` : '無日期';
 
-      document.getElementById("brandsContainer").innerHTML = BRAND_META.map(b => {
-        const p = state.prices[b.key] || { pPremium:0, pStandard:0 };
-        const rows = (state.brands[b.key] || []).map(item => `
-          <tr class="${editing[b.key] ? "edit-row" : ""}" onclick="openEdit('${b.key}','${item.id}')">
-            <td class="day">${item.day}${editing[b.key] ? " ✏️" : ""}</td>
-            <td class="promo">${item.promo}</td>
-            <td class="price">$${item.priceAfterPromo.toFixed(2)}</td>
-            <td class="pts">$${item.priceWithPts.toFixed(2)}</td>
-            <td class="disc">-$${item.discWithPts.toFixed(2)}</td>
-          </tr>
-        `).join("");
-        return `
-          <div class="brand-card">
-            <div class="brand-header">
-              <span class="brand-title ${b.cls}">${b.icon} ${b.name}</span>
-              <button class="btn btn-gray" onclick="editing['${b.key}']=!editing['${b.key}'];render()">${editing[b.key] ? "Done" : "✏️ Edit"}</button>
-            </div>
-            <div class="price-box">
-              <label>特級 <input id="${b.key}-prem" type="number" step="0.01" value="${p.pPremium}" onchange="pushPrices()"></label>
-              <label>普通 <input id="${b.key}-std" type="number" step="0.01" value="${p.pStandard}" onchange="pushPrices()"></label>
-            </div>
-            <table>
-              <thead><tr><th>日/活動</th><th>優惠方案</th><th>折後/L</th><th>連分/L</th><th>連分減</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-        `;
-      }).join("");
+      renderPricesTable(map);
+      renderPromosTable(promosToShow, map);
     }
 
-    apiGet();
+    function renderPricesTable(priceMap) {
+      let html = '<table><thead><tr><th class="left">油種</th>';
+      STATIONS.forEach(s => { html += `<th>${s}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      let hasAny = false;
+      GRADES.forEach(grade => {
+        const rowVals = STATIONS.map(s => priceMap[`${s}__${grade}`]?.base_price ?? null);
+        const validNums = rowVals.filter(v => v !== null);
+        const minVal = validNums.length ? Math.min(...validNums) : null;
+
+        html += `<tr><td class="left"><strong>${grade === 'Standard' ? 'Standard (平油)' : 'Premium (貴油)'}</strong></td>`;
+        STATIONS.forEach((s, idx) => {
+          const val = rowVals[idx];
+          if (val !== null) {
+            hasAny = true;
+            const isBest = minVal !== null && val === minVal && validNums.length > 1;
+            html += `<td class="price-cell ${isBest ? 'best' : ''}">$${val.toFixed(2)}</td>`;
+          } else {
+            html += '<td>—</td>';
+          }
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      pricesContainer.innerHTML = hasAny ? html : '<div class="empty">暫無油價資料</div>';
+    }
+
+    function renderPromosTable(promoRows, priceMap) {
+      const activeRows = promoRows.filter(r => {
+        if (r.active === false || String(r.active).toLowerCase() === 'false') return false;
+        return STATIONS.includes(String(r.station || '').trim());
+      });
+
+      promoCountBadge.textContent = `${activeRows.length} 筆優惠`;
+      if (!activeRows.length) {
+        promosContainer.innerHTML = '<div class="empty">暫無優惠資料</div>';
+        return;
+      }
+
+      // 依 day_type 分組，橫向顯示 Esso / Shell / Caltex
+      const dayTypes = [];
+      activeRows.forEach(r => {
+        const dt = String(r.day_type || '其他').trim();
+        if (!dayTypes.includes(dt)) dayTypes.push(dt);
+      });
+
+      let html = '<table><thead><tr><th class="left">日子 / 類別</th>';
+      STATIONS.forEach(s => { html += `<th>${s}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      dayTypes.forEach(dt => {
+        html += `<tr><td class="left"><strong>${escapeHtml(dt)}</strong></td>`;
+        STATIONS.forEach(station => {
+          const items = activeRows.filter(
+            r => String(r.station || '').trim() === station && String(r.day_type || '其他').trim() === dt
+          );
+          if (!items.length) {
+            html += '<td>—</td>';
+            return;
+          }
+          const cellHtml = items.map(item => {
+            const parts = [];
+            const disc = parseFloat(item.discount_per_l);
+            const spend = parseFloat(item.spend_min);
+            const gift = parseFloat(item.gift_amt);
+            const mult = parseFloat(item.point_mult);
+
+            if (!isNaN(disc) && disc > 0) parts.push(`減 $${disc.toFixed(2)}/L`);
+            if (!isNaN(spend) && spend > 0 && !isNaN(gift) && gift > 0) {
+              parts.push(`入 $${spend} 送 $${gift}`);
+            }
+            if (!isNaN(mult) && mult > 1) parts.push(`${mult}x 分`);
+
+            const gradeTag = item.grade ? `[${escapeHtml(item.grade)}] ` : '';
+            const mainText = parts.length ? `${gradeTag}${parts.join('｜')}` : `${gradeTag}${escapeHtml(item.note || '有優惠')}`;
+            const noteText = (parts.length && item.note) ? `<div class="promo-note">${escapeHtml(item.note)}</div>` : '';
+            return `<div>${mainText}${noteText}</div>`;
+          }).join('<hr style="border:none;border-top:1px dashed #e5e7eb;margin:6px 0;">');
+
+          html += `<td class="left">${cellHtml}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      promosContainer.innerHTML = html;
+    }
+
+    versionSelect.addEventListener('change', renderSelectedVersion);
+    refreshBtn.addEventListener('click', loadData);
+    updateBtn.addEventListener('click', triggerUpdateFromCC);
+
+    loadData();
   </script>
 </body>
 </html>
