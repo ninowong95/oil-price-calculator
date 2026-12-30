@@ -18,9 +18,18 @@
   --border: #e5e5ea;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
-  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+  padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom) 8px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   background-color: var(--bg);
   color: #1c1c1e;
@@ -42,7 +51,7 @@ body {
   align-items: center;
   background: var(--card-bg);
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   margin-top: 6px;
   margin-bottom: 10px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
@@ -77,19 +86,18 @@ body {
   margin-bottom: 8px;
 }
 
-/* SVG Logo 共用 */
 .logo-svg {
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
 }
 
-/* 第一行：頒獎台式 Top 3（等闊，以高度分 No.1 / No.2 / No.3） */
+/* 第一行：頒獎台式 Top 3 */
 .top3-card {
   background: #1c1c1e;
   color: #fff;
   border-radius: 14px;
-  padding: 12px 10px 10px 10px;
+  padding: 12px 8px 10px 8px;
   margin-bottom: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
@@ -106,7 +114,7 @@ body {
 .top3-grid {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 6px;
 }
 
 .top3-col {
@@ -114,8 +122,7 @@ body {
   min-width: 0;
   background: #2c2c2e;
   border-radius: 10px 10px 6px 6px;
-  padding: 9px 6px;
-  box-sizing: border-box;
+  padding: 8px 5px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -124,52 +131,42 @@ body {
 }
 
 .top3-col.rank-1 {
-  min-height: 228px;
+  min-height: 236px;
   background: #323026;
   border: 2px solid #ffd700;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
 }
 
-.top3-col.rank-2 {
-  min-height: 202px;
-}
-
-.top3-col.rank-3 {
-  min-height: 184px;
-}
+.top3-col.rank-2 { min-height: 210px; }
+.top3-col.rank-3 { min-height: 192px; }
 
 .top3-top {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .top3-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
-.top3-badge {
-  font-weight: 800;
-  font-size: 12px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  display: inline-block;
-  white-space: nowrap;
+.top3-medal {
+  font-size: 20px;
+  line-height: 1.1;
 }
 
-.badge-1 { background: #ffd700; color: #000; }
-.badge-2 { background: #c0c0c0; color: #000; }
-.badge-3 { background: #cd7f32; color: #fff; }
+.top3-col.rank-1 .top3-medal {
+  font-size: 24px;
+}
 
 .top3-brand-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 22px;
+  min-height: 20px;
 }
 
 .top3-day {
@@ -180,9 +177,9 @@ body {
 }
 
 .top3-promo {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #f2f2f7;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: center;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -193,30 +190,47 @@ body {
 .top3-bottom {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .top3-line {
-  font-size: 12px;
-  line-height: 1.35;
   padding-top: 5px;
   border-top: 1px solid rgba(255,255,255,0.1);
   text-align: center;
-  word-break: break-word;
 }
 
-.top3-col.rank-1 .top3-line {
-  font-size: 13.5px;
+.top3-label {
+  font-size: 10.5px;
+  opacity: 0.9;
+  display: block;
 }
 
-/* 黃綠色對調：折實連積分用綠、實付用黃 */
-.top3-line.pts { color: #30d158; font-weight: 800; }
-.top3-line.nop { color: #ffd60a; font-weight: 700; }
+.top3-val {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  display: block;
+}
 
-/* 第二行：水平滑動容器（配合 iPhone 17 Pro 393-402px 闊度） */
+.top3-col.rank-1 .top3-val {
+  font-size: 14px;
+}
+
+.top3-disc {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: block;
+}
+
+/* 黃綠色對調：折實連積分用綠、實付用黃（第一片最平唔用紅字） */
+.top3-line.pts { color: #30d158; }
+.top3-line.nop { color: #ffd60a; }
+
+/* 第二行：滿版單張水平滑動（唔留下一張提示，亦唔會凸出 iPhone mon） */
 .brands-container {
   display: flex;
-  gap: 12px;
+  width: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-bottom: 10px;
@@ -226,16 +240,17 @@ body {
 .brand-card {
   background: var(--card-bg);
   border-radius: 14px;
-  padding: 12px;
+  padding: 10px 6px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  flex: 0 0 calc(100% - 26px);
-  max-width: 420px;
-  scroll-snap-align: center;
-  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 @media (min-width: 900px) {
-  .brand-card { flex: 1; max-width: none; }
+  .brands-container { gap: 12px; }
+  .brand-card { flex: 1; width: auto; }
 }
 
 .brand-header {
@@ -243,7 +258,7 @@ body {
   justify-content: space-between;
   align-items: center;
   border-bottom: 2px solid var(--border);
-  padding-bottom: 8px;
+  padding: 0 4px 8px 4px;
   margin-bottom: 8px;
 }
 
@@ -257,7 +272,7 @@ body {
   background: #f8f9fa;
   border-radius: 8px;
   padding: 7px 10px;
-  margin-bottom: 10px;
+  margin: 0 2px 8px 2px;
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -275,30 +290,40 @@ body {
 }
 
 .table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0 2px;
-  font-size: 11.5px;
+  font-size: 10.5px;
 }
 
 th, td {
-  padding: 7px 4px;
+  padding: 6px 2px;
   text-align: center;
   border-bottom: 1px solid rgba(0,0,0,0.06);
+  vertical-align: middle;
 }
 
 th {
   color: #8e8e93;
   font-weight: 600;
   border-bottom: 1px solid var(--border);
-  font-size: 10.5px;
+  font-size: 9.5px;
   white-space: nowrap;
 }
+
+/* 欄寬比例（總和 100%，確保 iPhone 17 Pro 唔凸出） */
+col.c-day   { width: 15%; }
+col.c-promo { width: 27%; }
+col.c-pts   { width: 15%; }
+col.c-pdisc { width: 14%; }
+col.c-nop   { width: 15%; }
+col.c-ndisc { width: 14%; }
 
 /* 各油公司最平嗰行：綠色粗框圍住 */
 tr.brand-best-row td {
@@ -316,14 +341,35 @@ tr.brand-best-row td:last-child {
   border-bottom-right-radius: 6px;
 }
 
-td.day { font-weight: 700; text-align: left; white-space: nowrap; }
-td.promo { font-size: 11px; color: #2c2c2e; text-align: left; min-width: 88px; }
+td.day {
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+td.promo {
+  font-size: 10px;
+  color: #2c2c2e;
+  text-align: left;
+  line-height: 1.25;
+  word-break: break-word;
+}
+td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 td.pts-price { font-weight: 800; color: #1c1c1e; }
-td.pts-cut { font-weight: 800; color: #15803d; }
 td.nop-price { font-weight: 600; color: #1c1c1e; }
-td.nop-cut { font-weight: 600; color: #3a3a3c; }
 
-/* 全場（3間公司內）最平折實連積分同折扣改用紅色 */
+/* 兩欄折扣統一用綠色字 */
+td.pts-cut,
+td.nop-cut {
+  font-weight: 800;
+  color: #15803d;
+}
+
+/* 第二行：全場（3間公司內）最平折實連積分同佢嘅折扣改用紅色 */
 .global-best-text {
   color: #dc2626 !important;
   font-weight: 900 !important;
@@ -394,13 +440,13 @@ td.nop-cut { font-weight: 600; color: #3a3a3c; }
 
 <div class="status-tag" id="statusText">正在連接 Google Sheets (calc_preview)…</div>
 
-<!-- 第一行：頒獎台式最平 3 個方案（左中右排 No.2 / No.1 / No.3） -->
+<!-- 第一行：頒獎台式最平 3 個方案（左中右排 🥈 / 🥇 / 🥉） -->
 <div class="top3-card">
-  <h2>🏆 最平 3 個入油方案（折實連積分優先）</h2>
+  <h2>🏆 最平 3 個入油方案</h2>
   <div class="top3-grid" id="top3Grid"></div>
 </div>
 
-<!-- 第二行：由左至右 Caltex ➔ Shell ➔ Esso -->
+<!-- 第二行：滿版水平滑動 Caltex ➔ Shell ➔ Esso -->
 <div class="brands-container">
 
   <!-- 1. Caltex -->
@@ -414,6 +460,10 @@ td.nop-cut { font-weight: 600; color: #3a3a3c; }
     </div>
     <div class="table-scroll">
       <table>
+        <colgroup>
+          <col class="c-day"><col class="c-promo"><col class="c-pts">
+          <col class="c-pdisc"><col class="c-nop"><col class="c-ndisc">
+        </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th>
@@ -440,6 +490,10 @@ td.nop-cut { font-weight: 600; color: #3a3a3c; }
     </div>
     <div class="table-scroll">
       <table>
+        <colgroup>
+          <col class="c-day"><col class="c-promo"><col class="c-pts">
+          <col class="c-pdisc"><col class="c-nop"><col class="c-ndisc">
+        </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th>
@@ -466,6 +520,10 @@ td.nop-cut { font-weight: 600; color: #3a3a3c; }
     </div>
     <div class="table-scroll">
       <table>
+        <colgroup>
+          <col class="c-day"><col class="c-promo"><col class="c-pts">
+          <col class="c-pdisc"><col class="c-nop"><col class="c-ndisc">
+        </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th>
@@ -499,7 +557,7 @@ td.nop-cut { font-weight: 600; color: #3a3a3c; }
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-const CACHE_KEY = 'oil_calc_preview_v5_cache';
+const CACHE_KEY = 'oil_calc_preview_v6_cache';
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -595,38 +653,42 @@ function parseGviz(text) {
     .filter(r => String(r.station || '').trim() !== '');
 }
 
-function renderTop3(rows, globalMinPts) {
+function renderTop3(rows) {
   const ranked = rows
     .map(r => ({ ...r, _ptsPrice: toNum(r.disc_price_point) }))
     .filter(r => r._ptsPrice !== null)
     .sort((a, b) => a._ptsPrice - b._ptsPrice)
     .slice(0, 3);
 
-  // 左中右排：No.2, No.1, No.3（頒獎台高度差）
+  // 左中右排：🥈, 🥇, 🥉（頒獎台高度差，唔用紅字，折扣另起一行）
   const displayOrder = [
-    { rank: 2, item: ranked[1], cls: 'rank-2', badgeCls: 'badge-2', label: 'No.2 銀' },
-    { rank: 1, item: ranked[0], cls: 'rank-1', badgeCls: 'badge-1', label: 'No.1 金' },
-    { rank: 3, item: ranked[2], cls: 'rank-3', badgeCls: 'badge-3', label: 'No.3 銅' }
+    { item: ranked[1], cls: 'rank-2', medal: '🥈' },
+    { item: ranked[0], cls: 'rank-1', medal: '🥇' },
+    { item: ranked[2], cls: 'rank-3', medal: '🥉' }
   ].filter(x => !!x.item);
 
-  document.getElementById('top3Grid').innerHTML = displayOrder.map(({ item, cls, badgeCls, label }) => {
-    const ptsP = toNum(item.disc_price_point);
-    const isGlobalBest = globalMinPts !== null && ptsP !== null && Math.abs(ptsP - globalMinPts) < 1e-6;
-    const ptsHighlightCls = isGlobalBest ? 'global-best-text' : '';
-
+  document.getElementById('top3Grid').innerHTML = displayOrder.map(({ item, cls, medal }) => {
     return `
       <div class="top3-col ${cls}">
         <div class="top3-top">
           <div class="top3-head">
-            <span class="top3-badge ${badgeCls}">${label}</span>
+            <span class="top3-medal">${medal}</span>
             <div class="top3-brand-row">${brandLogoHtml(item.station, 17, true)}</div>
           </div>
           <div class="top3-day">${item.day_type || '-'}</div>
           <div class="top3-promo">${item.note || ''}</div>
         </div>
         <div class="top3-bottom">
-          <div class="top3-line pts">折實連積分：<span class="${ptsHighlightCls}">$${fmt(item.disc_price_point)}（${fmtDisc(item.disc_point)}）</span></div>
-          <div class="top3-line nop">實付：$${fmt(item.disc_price)}（${fmtDisc(item.disc)}）</div>
+          <div class="top3-line pts">
+            <span class="top3-label">折實連積分</span>
+            <span class="top3-val">$${fmt(item.disc_price_point)}</span>
+            <span class="top3-disc">(${fmtDisc(item.disc_point)})</span>
+          </div>
+          <div class="top3-line nop">
+            <span class="top3-label">實付</span>
+            <span class="top3-val">$${fmt(item.disc_price)}</span>
+            <span class="top3-disc">(${fmtDisc(item.disc)})</span>
+          </div>
         </div>
       </div>
     `;
@@ -661,10 +723,10 @@ function renderBrand(brandKey, stationName, rows, globalMinPts) {
       <tr class="${isBrandBest ? 'brand-best-row' : ''}" style="background:${bg};">
         <td class="day">${r.day_type || '-'}</td>
         <td class="promo">${r.note || ''}</td>
-        <td class="pts-price ${bestCls}">$${fmt(r.disc_price_point)}</td>
-        <td class="pts-cut ${bestCls}">${fmtDisc(r.disc_point)}</td>
-        <td class="nop-price">$${fmt(r.disc_price)}</td>
-        <td class="nop-cut">${fmtDisc(r.disc)}</td>
+        <td class="num pts-price ${bestCls}">$${fmt(r.disc_price_point)}</td>
+        <td class="num pts-cut ${bestCls}">${fmtDisc(r.disc_point)}</td>
+        <td class="num nop-price">$${fmt(r.disc_price)}</td>
+        <td class="num nop-cut">${fmtDisc(r.disc)}</td>
       </tr>
     `;
   }).join('') || '<tr><td colspan="6" style="color:#8e8e93;padding:12px;">暫無數據</td></tr>';
@@ -674,7 +736,7 @@ function renderAll(rows) {
   const allPts = rows.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
   const globalMinPts = allPts.length ? Math.min(...allPts) : null;
 
-  renderTop3(rows, globalMinPts);
+  renderTop3(rows);
   renderBrand('caltex', 'Caltex', rows, globalMinPts);
   renderBrand('shell', 'Shell', rows, globalMinPts);
   renderBrand('esso', 'Esso', rows, globalMinPts);
