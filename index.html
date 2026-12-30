@@ -3,27 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oil Price Calculator</title>
+  <title>Oil Price Calculator — UI Preview</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --border:#334155; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
-    .wrap { max-width:1100px; margin:0 auto; }
-    .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center; }
-    input, select, button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:14px; }
-    button { cursor:pointer; background:#0284c7; border-color:#0284c7; font-weight:600; }
-    button.secondary { background:var(--card); border-color:var(--border); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
-    .card.best { border-color:var(--ok); box-shadow:0 0 0 1px var(--ok); }
-    .price { font-size:28px; font-weight:700; margin:6px 0; }
-    .muted { color:var(--muted); font-size:13px; }
-    .meta { display:flex; justify-content:space-between; font-size:13px; margin-top:8px; color:var(--muted); }
-    #status { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h2 { margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card.best { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+    .price { font-size: 28px; font-weight: 700; margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    #status { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <h2>油價計算器（calc_preview）</h2>
+  <h2>油價計算器（版面預覽 · 唯讀）</h2>
+  <div class="sub">Snapshot 儲存與牌價更新暫未接入，方便先調版面同欄位取捨。</div>
 
   <div class="bar">
     <select id="stationFilter">
@@ -37,24 +93,36 @@
       <option value="disc_price_point">折實價（計積分）</option>
       <option value="disc_price">折實價（只計折扣）</option>
     </select>
-    <button id="refreshBtn" class="secondary">重新載入</button>
-    <button id="saveSnapBtn">Save Snapshot</button>
-  </div>
-
-  <div class="bar">
-    <input id="gasUrlInput" style="flex:1;min-width:260px" placeholder="Apps Script Web App URL (https://script.google.com/macros/s/.../exec)" />
-    <input id="versionInput" style="width:90px" value="v1" placeholder="version" />
+    <button id="upgradeOnlyBtn" type="button">只睇 Free Upgrade</button>
+    <button id="refreshBtn" type="button">重新載入</button>
   </div>
 
   <div id="status">準備中…</div>
   <div id="cards" class="grid"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>油站</th>
+          <th>日子</th>
+          <th>Upgrade</th>
+          <th>折實價</th>
+          <th>牌價 (Std / Pre)</th>
+          <th>總油量 (L)</th>
+          <th>積分</th>
+          <th>備註</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 </div>
 
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-const CACHE_KEY = 'oil_calc_preview_cache_v1';
-const GAS_KEY = 'oil_calc_gas_url_v1';
+const CACHE_KEY = 'oil_calc_preview_ui_cache_v1';
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -65,22 +133,22 @@ const COLUMNS = [
 ];
 
 let rowsData = [];
-
-const gasInput = document.getElementById('gasUrlInput');
-gasInput.value = localStorage.getItem(GAS_KEY) || '';
-gasInput.addEventListener('change', () => localStorage.setItem(GAS_KEY, gasInput.value.trim()));
+let upgradeOnly = false;
 
 function toNum(v) {
   const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, ''));
   return Number.isFinite(n) ? n : null;
 }
 
+function isTrue(v) {
+  return v === true || String(v).toUpperCase() === 'TRUE';
+}
+
 function parseGviz(text) {
   const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?$/);
-  if (!match) throw new Error('無法解析 gviz 回應（請確認 Sheet 權限或改用 API）');
+  if (!match) throw new Error('無法解析 gviz 回應');
   const json = JSON.parse(match[1]);
-  const rawRows = json.table.rows || [];
-  return rawRows
+  return (json.table.rows || [])
     .map(r => {
       const obj = {};
       COLUMNS.forEach((col, i) => {
@@ -96,12 +164,12 @@ async function loadData() {
   const statusEl = document.getElementById('status');
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}`;
   try {
-    statusEl.textContent = '正在從 Google Sheets 讀取 calc_preview…';
+    statusEl.textContent = '正在讀取 calc_preview…';
     const res = await fetch(url);
     const txt = await res.text();
     rowsData = parseGviz(txt);
     localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), rows: rowsData }));
-    statusEl.textContent = `已載入 ${rowsData.length} 條優惠（即時）`;
+    statusEl.textContent = `已載入 ${rowsData.length} 條紀錄`;
   } catch (err) {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached?.rows?.length) {
@@ -128,67 +196,56 @@ function render() {
   const day = document.getElementById('dayFilter').value;
   const mode = document.getElementById('modeSelect').value;
 
-  const filtered = rowsData
-    .filter(r => (!st || r.station === st) && (!day || r.day_type === day))
+  const list = rowsData
+    .filter(r => (!st || r.station === st) && (!day || r.day_type === day) && (!upgradeOnly || isTrue(r.free_upgrade)))
     .map(r => ({ ...r, _price: toNum(r[mode]) }))
     .filter(r => r._price !== null)
     .sort((a, b) => a._price - b._price);
 
-  const minPrice = filtered.length ? filtered[0]._price : null;
-  const cardsEl = document.getElementById('cards');
+  const minPrice = list.length ? list[0]._price : null;
 
-  cardsEl.innerHTML = filtered.map(r => {
+  document.getElementById('cards').innerHTML = list.slice(0, 6).map(r => {
     const isBest = minPrice !== null && Math.abs(r._price - minPrice) < 1e-6;
-    const upgradeTag = (r.free_upgrade === true || String(r.free_upgrade).toUpperCase() === 'TRUE') ? ' · Free Upgrade' : '';
     return `
       <div class="card ${isBest ? 'best' : ''}">
-        <div class="muted">${r.station} · ${r.day_type}${upgradeTag}</div>
+        <div class="muted">${r.station} · ${r.day_type}${isTrue(r.free_upgrade) ? ' · Free Upgrade' : ''}</div>
         <div class="price">$${r._price.toFixed(2)}<span class="muted">/L</span></div>
         <div class="muted">${r.note || ''}</div>
         <div class="meta">
           <span>折扣: -$${toNum(r.discount_per_l) ?? 0}/L</span>
-          <span>積分: ${toNum(r.point_earned) ?? 0}</span>
+          <span>總油量: ${(toNum(r.volume_total) ?? 0).toFixed(1)}L</span>
         </div>
       </div>
     `;
   }).join('') || '<div class="muted">冇符合條件嘅紀錄</div>';
-}
 
-async function saveSnapshot() {
-  const gasUrl = gasInput.value.trim();
-  const statusEl = document.getElementById('status');
-  if (!gasUrl) {
-    statusEl.textContent = '請先填寫 Apps Script Web App URL';
-    return;
-  }
-  const version = document.getElementById('versionInput').value.trim() || 'v1';
-  const payload = {
-    version,
-    payload_json: {
-      source_tab: TAB_NAME,
-      count: rowsData.length,
-      rows: rowsData
-    }
-  };
-  statusEl.textContent = '正在寫入 snapshots…';
-  try {
-    const res = await fetch(gasUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    statusEl.textContent = data.ok ? `已儲存 Snapshot：${data.snapshot_id}` : `儲存失敗：${data.error}`;
-  } catch (err) {
-    statusEl.textContent = `儲存失敗：${err.message}`;
-  }
+  document.getElementById('tbody').innerHTML = list.map(r => {
+    const std = toNum(r.standard_price);
+    const pre = toNum(r.premium_price);
+    return `
+      <tr>
+        <td>${r.station}</td>
+        <td>${r.day_type}</td>
+        <td>${isTrue(r.free_upgrade) ? 'YES' : '-'}</td>
+        <td><strong>$${r._price.toFixed(2)}</strong></td>
+        <td>${std !== null ? std.toFixed(2) : '-'} / ${pre !== null ? pre.toFixed(2) : '-'}</td>
+        <td>${(toNum(r.volume_total) ?? 0).toFixed(2)}</td>
+        <td>${toNum(r.point_earned) ?? 0}</td>
+        <td>${r.note || ''}</td>
+      </tr>
+    `;
+  }).join('');
 }
 
 document.getElementById('stationFilter').addEventListener('change', render);
 document.getElementById('dayFilter').addEventListener('change', render);
 document.getElementById('modeSelect').addEventListener('change', render);
 document.getElementById('refreshBtn').addEventListener('click', loadData);
-document.getElementById('saveSnapBtn').addEventListener('click', saveSnapshot);
+document.getElementById('upgradeOnlyBtn').addEventListener('click', e => {
+  upgradeOnly = !upgradeOnly;
+  e.currentTarget.classList.toggle('active', upgradeOnly);
+  render();
+});
 
 loadData();
 </script>
