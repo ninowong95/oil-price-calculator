@@ -32,7 +32,7 @@ body {
 }
 
 .header h1 {
-  font-size: 18px;
+  font-size: 19px;
   margin: 0 0 4px 0;
 }
 
@@ -77,78 +77,85 @@ body {
   margin-bottom: 8px;
 }
 
+/* SVG Logo 共用 */
+.logo-svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
 /* 第一行：頒獎台式 Top 3（等闊，以高度分 No.1 / No.2 / No.3） */
 .top3-card {
   background: #1c1c1e;
   color: #fff;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px 10px 10px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
 
 .top3-card h2 {
-  font-size: 13px;
+  font-size: 15px;
   color: #ffd60a;
   margin: 0 0 10px 0;
   text-align: center;
   border-bottom: 1px solid #38383a;
-  padding-bottom: 4px;
+  padding-bottom: 6px;
 }
 
 .top3-grid {
   display: flex;
-  align-items: flex-end; /* 底部對齊，形成頒獎台 */
-  gap: 8px;
+  align-items: flex-end;
+  gap: 7px;
 }
 
 .top3-col {
-  flex: 1; /* 三張等闊 */
+  flex: 1;
   min-width: 0;
   background: #2c2c2e;
   border-radius: 10px 10px 6px 6px;
-  padding: 9px 7px;
+  padding: 9px 6px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
   border: 1px solid #3a3a3c;
 }
 
 .top3-col.rank-1 {
-  min-height: 186px;
+  min-height: 228px;
   background: #323026;
-  border: 1.5px solid #ffd700;
+  border: 2px solid #ffd700;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
 }
 
 .top3-col.rank-2 {
-  min-height: 162px;
+  min-height: 202px;
 }
 
 .top3-col.rank-3 {
-  min-height: 146px;
+  min-height: 184px;
 }
 
 .top3-top {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 
 .top3-head {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
   gap: 4px;
 }
 
 .top3-badge {
-  font-weight: 700;
-  font-size: 10px;
-  padding: 2px 5px;
-  border-radius: 4px;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 5px;
   display: inline-block;
   white-space: nowrap;
 }
@@ -157,25 +164,26 @@ body {
 .badge-2 { background: #c0c0c0; color: #000; }
 .badge-3 { background: #cd7f32; color: #fff; }
 
-.top3-company {
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.top3-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 22px;
 }
 
 .top3-day {
-  font-size: 11px;
-  color: #b0b0b5;
-  font-weight: 600;
+  font-size: 13px;
+  color: #d1d1d6;
+  font-weight: 700;
+  text-align: center;
 }
 
 .top3-promo {
-  font-size: 10.5px;
-  color: #e5e5ea;
+  font-size: 12px;
+  color: #f2f2f7;
   line-height: 1.3;
+  text-align: center;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -185,42 +193,49 @@ body {
 .top3-bottom {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .top3-line {
-  font-size: 10.5px;
-  line-height: 1.3;
-  padding-top: 4px;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 12px;
+  line-height: 1.35;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  text-align: center;
+  word-break: break-word;
 }
 
-.top3-line.pts { color: #ffd60a; font-weight: 700; }
-.top3-line.nop { color: #30d158; font-weight: 600; }
+.top3-col.rank-1 .top3-line {
+  font-size: 13.5px;
+}
 
-/* 第二行：水平滑動容器 */
+/* 黃綠色對調：折實連積分用綠、實付用黃 */
+.top3-line.pts { color: #30d158; font-weight: 800; }
+.top3-line.nop { color: #ffd60a; font-weight: 700; }
+
+/* 第二行：水平滑動容器（配合 iPhone 17 Pro 393-402px 闊度） */
 .brands-container {
   display: flex;
   gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   -webkit-overflow-scrolling: touch;
 }
 
 .brand-card {
   background: var(--card-bg);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  flex: 0 0 96%;
-  max-width: 540px;
-  scroll-snap-align: start;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  flex: 0 0 calc(100% - 26px);
+  max-width: 420px;
+  scroll-snap-align: center;
   box-sizing: border-box;
 }
 
 @media (min-width: 900px) {
-  .brand-card { flex: 1; }
+  .brand-card { flex: 1; max-width: none; }
 }
 
 .brand-header {
@@ -235,56 +250,39 @@ body {
 .brand-title-box {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-
-.brand-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: bold;
-  color: #fff;
-}
-
-.icon-caltex { background-color: #d32f2f; }
-.icon-shell { background-color: #ffd600; color: #000; }
-.icon-esso { background-color: #003399; }
-
-.brand-title { font-size: 16px; font-weight: bold; }
-.brand-caltex { color: #d32f2f; }
-.brand-shell { color: #d6a100; }
-.brand-esso { color: #003399; }
 
 .company-price-box {
   background: #f8f9fa;
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   margin-bottom: 10px;
   display: flex;
   justify-content: space-around;
   align-items: center;
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #555;
 }
 
 .price-val {
   color: #1c1c1e;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin-left: 4px;
 }
 
-.table-scroll { overflow-x: auto; }
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 2px;
   font-size: 11.5px;
 }
 
@@ -302,12 +300,34 @@ th {
   white-space: nowrap;
 }
 
+/* 各油公司最平嗰行：綠色粗框圍住 */
+tr.brand-best-row td {
+  border-top: 2.5px solid #16a34a;
+  border-bottom: 2.5px solid #16a34a;
+}
+tr.brand-best-row td:first-child {
+  border-left: 2.5px solid #16a34a;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+tr.brand-best-row td:last-child {
+  border-right: 2.5px solid #16a34a;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
 td.day { font-weight: 700; text-align: left; white-space: nowrap; }
-td.promo { font-size: 11px; color: #3a3a3c; text-align: left; min-width: 96px; }
-td.pts-price { font-weight: 700; color: #1c1c1e; }
-td.pts-cut { font-weight: 700; color: #b25000; }
+td.promo { font-size: 11px; color: #2c2c2e; text-align: left; min-width: 88px; }
+td.pts-price { font-weight: 800; color: #1c1c1e; }
+td.pts-cut { font-weight: 800; color: #15803d; }
 td.nop-price { font-weight: 600; color: #1c1c1e; }
-td.nop-cut { font-weight: 600; color: #2c2c2e; }
+td.nop-cut { font-weight: 600; color: #3a3a3c; }
+
+/* 全場（3間公司內）最平折實連積分同折扣改用紅色 */
+.global-best-text {
+  color: #dc2626 !important;
+  font-weight: 900 !important;
+}
 
 /* 預留歷史紀錄 Modal */
 .modal-overlay {
@@ -386,10 +406,7 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
   <!-- 1. Caltex -->
   <div class="brand-card">
     <div class="brand-header">
-      <div class="brand-title-box">
-        <span class="brand-icon icon-caltex">★</span>
-        <span class="brand-title brand-caltex">Caltex 加德士</span>
-      </div>
+      <div class="brand-title-box" id="caltex-logo-header"></div>
     </div>
     <div class="company-price-box">
       <div>特級<span class="price-val" id="caltex-pPremium">-</span></div>
@@ -415,10 +432,7 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
   <!-- 2. Shell -->
   <div class="brand-card">
     <div class="brand-header">
-      <div class="brand-title-box">
-        <span class="brand-icon icon-shell">🐚</span>
-        <span class="brand-title brand-shell">Shell 殼牌</span>
-      </div>
+      <div class="brand-title-box" id="shell-logo-header"></div>
     </div>
     <div class="company-price-box">
       <div>特級<span class="price-val" id="shell-pPremium">-</span></div>
@@ -444,10 +458,7 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
   <!-- 3. Esso -->
   <div class="brand-card">
     <div class="brand-header">
-      <div class="brand-title-box">
-        <span class="brand-icon icon-esso">E</span>
-        <span class="brand-title brand-esso">Esso 埃索</span>
-      </div>
+      <div class="brand-title-box" id="esso-logo-header"></div>
     </div>
     <div class="company-price-box">
       <div>特級<span class="price-val" id="esso-pPremium">-</span></div>
@@ -488,7 +499,7 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-const CACHE_KEY = 'oil_calc_preview_v4_cache';
+const CACHE_KEY = 'oil_calc_preview_v5_cache';
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -497,6 +508,41 @@ const COLUMNS = [
   'point_earned','point_to_oil','point_to_coupon','disc_price','disc_price_point',
   'disc','disc_point'
 ];
+
+function brandLogoHtml(station, size = 20, darkBg = false) {
+  const s = String(station || '').toLowerCase();
+  if (s.includes('caltex')) {
+    return `
+      <svg class="logo-svg" width="${size * 2.7}" height="${size}" viewBox="0 0 92 34" aria-label="Caltex">
+        <polygon points="17,2 31,17 17,32 3,17" fill="#d32f2f"/>
+        <polygon points="17,7 21,14 29,14 23,19 25,27 17,22 9,27 11,19 5,14 13,14" fill="#fff"/>
+        <text x="36" y="23" font-size="15" font-weight="800" fill="${darkBg ? '#fff' : '#d32f2f'}" font-family="-apple-system,sans-serif">Caltex</text>
+      </svg>
+    `;
+  }
+  if (s.includes('shell')) {
+    return `
+      <svg class="logo-svg" width="${size * 2.5}" height="${size}" viewBox="0 0 86 34" aria-label="Shell">
+        <path d="M17 4 C9 4 4 11 5 20 L11 19 L9 25 L15 23 L17 30 L19 23 L25 25 L23 19 L29 20 C30 11 25 4 17 4 Z" fill="#ffd600" stroke="#d32f2f" stroke-width="2"/>
+        <text x="36" y="23" font-size="16" font-weight="800" fill="${darkBg ? '#ffd60a' : '#d6a100'}" font-family="-apple-system,sans-serif">Shell</text>
+      </svg>
+    `;
+  }
+  return `
+    <svg class="logo-svg" width="${size * 2.3}" height="${size}" viewBox="0 0 78 34" aria-label="Esso">
+      <ellipse cx="18" cy="17" rx="15" ry="11" fill="#d32f2f"/>
+      <ellipse cx="18" cy="17" rx="12" ry="8" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="18" y="21" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="-apple-system,sans-serif">Esso</text>
+      <text x="38" y="23" font-size="15" font-weight="800" fill="${darkBg ? '#fff' : '#003399'}" font-family="-apple-system,sans-serif">Esso</text>
+    </svg>
+  `;
+}
+
+function renderBrandHeaders() {
+  document.getElementById('caltex-logo-header').innerHTML = brandLogoHtml('Caltex', 24, false);
+  document.getElementById('shell-logo-header').innerHTML = brandLogoHtml('Shell', 24, false);
+  document.getElementById('esso-logo-header').innerHTML = brandLogoHtml('Esso', 24, false);
+}
 
 function toNum(v) {
   const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, ''));
@@ -508,7 +554,7 @@ function fmt(v) {
   return n !== null ? n.toFixed(2) : '-';
 }
 
-// 直接格式化 Sheet 計好嘅 disc / disc_point
+// 直接顯示 calc_preview 已計好嘅 disc / disc_point
 function fmtDisc(v) {
   const n = toNum(v);
   if (n === null) return '-';
@@ -519,16 +565,16 @@ function lerp(a, b, t) {
   return Math.round(a + (b - a) * t);
 }
 
-// 按 ratio (0 = 最平綠, 0.5 = 黃, 1 = 最貴紅) 計算柔和底色
+// 各油公司內獨立紅黃綠漸變（0 = 綠, 0.5 = 黃, 1 = 紅）
 function heatColor(ratio) {
   const r = Math.max(0, Math.min(1, ratio));
   let rgb;
   if (r <= 0.5) {
     const t = r / 0.5;
-    rgb = [lerp(187, 254, t), lerp(247, 240, t), lerp(208, 138, t)]; // 綠 -> 黃
+    rgb = [lerp(187, 254, t), lerp(247, 240, t), lerp(208, 138, t)];
   } else {
     const t = (r - 0.5) / 0.5;
-    rgb = [lerp(254, 254, t), lerp(240, 202, t), lerp(138, 202, t)]; // 黃 -> 紅
+    rgb = [lerp(254, 254, t), lerp(240, 202, t), lerp(138, 202, t)];
   }
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.55)`;
 }
@@ -549,7 +595,7 @@ function parseGviz(text) {
     .filter(r => String(r.station || '').trim() !== '');
 }
 
-function renderTop3(rows) {
+function renderTop3(rows, globalMinPts) {
   const ranked = rows
     .map(r => ({ ...r, _ptsPrice: toNum(r.disc_price_point) }))
     .filter(r => r._ptsPrice !== null)
@@ -564,18 +610,22 @@ function renderTop3(rows) {
   ].filter(x => !!x.item);
 
   document.getElementById('top3Grid').innerHTML = displayOrder.map(({ item, cls, badgeCls, label }) => {
+    const ptsP = toNum(item.disc_price_point);
+    const isGlobalBest = globalMinPts !== null && ptsP !== null && Math.abs(ptsP - globalMinPts) < 1e-6;
+    const ptsHighlightCls = isGlobalBest ? 'global-best-text' : '';
+
     return `
       <div class="top3-col ${cls}">
         <div class="top3-top">
           <div class="top3-head">
             <span class="top3-badge ${badgeCls}">${label}</span>
-            <span class="top3-company">${item.station}</span>
+            <div class="top3-brand-row">${brandLogoHtml(item.station, 17, true)}</div>
           </div>
           <div class="top3-day">${item.day_type || '-'}</div>
           <div class="top3-promo">${item.note || ''}</div>
         </div>
         <div class="top3-bottom">
-          <div class="top3-line pts">折實連積分：$${fmt(item.disc_price_point)}（${fmtDisc(item.disc_point)}）</div>
+          <div class="top3-line pts">折實連積分：<span class="${ptsHighlightCls}">$${fmt(item.disc_price_point)}（${fmtDisc(item.disc_point)}）</span></div>
           <div class="top3-line nop">實付：$${fmt(item.disc_price)}（${fmtDisc(item.disc)}）</div>
         </div>
       </div>
@@ -583,13 +633,12 @@ function renderTop3(rows) {
   }).join('');
 }
 
-function renderBrand(brandKey, stationName, rows) {
+function renderBrand(brandKey, stationName, rows, globalMinPts) {
   const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
   const first = list[0] || {};
   document.getElementById(`${brandKey}-pPremium`).textContent = fmt(first.premium_price);
   document.getElementById(`${brandKey}-pStandard`).textContent = fmt(first.standard_price);
 
-  // 各油公司內獨立計算最平/最貴（折實連積分）
   const brandPtsPrices = list.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
   const minPts = brandPtsPrices.length ? Math.min(...brandPtsPrices) : 0;
   const maxPts = brandPtsPrices.length ? Math.max(...brandPtsPrices) : 0;
@@ -597,7 +646,8 @@ function renderBrand(brandKey, stationName, rows) {
   const tbody = document.getElementById(`${brandKey}-table`);
   tbody.innerHTML = list.map(r => {
     const ptsP = toNum(r.disc_price_point);
-    const upgradeMark = (r.free_upgrade === true || String(r.free_upgrade).toUpperCase() === 'TRUE') ? ' ⬆' : '';
+    const isBrandBest = brandPtsPrices.length > 0 && ptsP !== null && Math.abs(ptsP - minPts) < 1e-6;
+    const isGlobalBest = globalMinPts !== null && ptsP !== null && Math.abs(ptsP - globalMinPts) < 1e-6;
 
     let bg = 'transparent';
     if (ptsP !== null) {
@@ -605,12 +655,14 @@ function renderBrand(brandKey, stationName, rows) {
       bg = heatColor(ratio);
     }
 
+    const bestCls = isGlobalBest ? 'global-best-text' : '';
+
     return `
-      <tr style="background:${bg};">
+      <tr class="${isBrandBest ? 'brand-best-row' : ''}" style="background:${bg};">
         <td class="day">${r.day_type || '-'}</td>
-        <td class="promo">${r.note || ''}${upgradeMark}</td>
-        <td class="pts-price">$${fmt(r.disc_price_point)}</td>
-        <td class="pts-cut">${fmtDisc(r.disc_point)}</td>
+        <td class="promo">${r.note || ''}</td>
+        <td class="pts-price ${bestCls}">$${fmt(r.disc_price_point)}</td>
+        <td class="pts-cut ${bestCls}">${fmtDisc(r.disc_point)}</td>
         <td class="nop-price">$${fmt(r.disc_price)}</td>
         <td class="nop-cut">${fmtDisc(r.disc)}</td>
       </tr>
@@ -619,10 +671,13 @@ function renderBrand(brandKey, stationName, rows) {
 }
 
 function renderAll(rows) {
-  renderTop3(rows);
-  renderBrand('caltex', 'Caltex', rows);
-  renderBrand('shell', 'Shell', rows);
-  renderBrand('esso', 'Esso', rows);
+  const allPts = rows.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
+  const globalMinPts = allPts.length ? Math.min(...allPts) : null;
+
+  renderTop3(rows, globalMinPts);
+  renderBrand('caltex', 'Caltex', rows, globalMinPts);
+  renderBrand('shell', 'Shell', rows, globalMinPts);
+  renderBrand('esso', 'Esso', rows, globalMinPts);
 }
 
 async function loadFromSheet() {
@@ -658,6 +713,7 @@ async function loadFromSheet() {
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+renderBrandHeaders();
 loadFromSheet();
 </script>
 </body>
