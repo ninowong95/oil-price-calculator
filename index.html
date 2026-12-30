@@ -296,6 +296,9 @@ td.pts-cut, td.nop-cut { font-weight: 800; color: #15803d; }
 </div>
 
 <script>
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwaTGK8MdV9nofo08ifPBZTE4WnN7vIf1-bMpab0-BTPIZrxkGHF4w3s5X2PoDkmUOV/exec';
+const gasInput = document.getElementById('gasUrlInput');
+gasInput.value = localStorage.getItem(GAS_URL_KEY) || GAS_WEBAPP_URL;
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
 const CACHE_KEY = 'oil_calc_preview_v7_cache';
