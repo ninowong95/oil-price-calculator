@@ -285,7 +285,7 @@ td.pts-cut, td.nop-cut { font-weight: 800; color: #15803d; }
     <h3>📜 歷史紀錄 (snapshots)</h3>
     <div class="gas-box">
       <label style="font-size:11.5px;color:#666;font-weight:600;">Apps Script Web App URL</label>
-      <input id="gasUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+      <input id="gasUrlInput" type="text" placeholder="https://script.google.com/macros/s/AKfycbz4T4c2aW9u-gbrgRBi3ZTW5KXPuSkreius3X8-oSaxDN9TZPfNgbC2ujEK4q8vOXVx/exec" />
     </div>
     <div id="historyListContainer" style="font-size:12px;color:#666;">載入中...</div>
     <div class="modal-buttons">
@@ -298,11 +298,11 @@ td.pts-cut, td.nop-cut { font-weight: 800; color: #15803d; }
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-// 如想免手動貼 URL，可直接填你嘅 Apps Script /exec 網址落下面常數：
-const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz4T4c2aW9u-gbrgRBi3ZTW5KXPuSkreius3X8-oSaxDN9TZPfNgbC2ujEK4q8vOXVx/exec';
+// 填你嘅 Apps Script /exec 網址（可留空，改用 Modal 貼上存落 localStorage）
+const GAS_WEBAPP_URL = '';
 
-const CACHE_KEY = 'oil_calc_preview_v7_cache';
-const UPDATE_DATE_KEY = 'oil_last_update_date_v1';
+const CACHE_KEY = 'oil_calc_preview_v8_cache';
+const UPDATE_DATE_KEY = 'oil_last_update_date_v2';
 const GAS_URL_KEY = 'oil_gas_webapp_url_v1';
 
 const COLUMNS = [
@@ -314,6 +314,7 @@ const COLUMNS = [
 ];
 
 let liveRows = [];
+let liveDate = localStorage.getItem(UPDATE_DATE_KEY) || '';
 let loadedSnapshots = [];
 
 const gasInput = document.getElementById('gasUrlInput');
@@ -326,6 +327,11 @@ function getGasUrl() {
 
 function setVersionDateDisplay(dateStr) {
   document.getElementById('versionDate').textContent = dateStr || '未有更新';
+}
+
+function normalizeYmdClient(val) {
+  const digits = String(val ?? '').replace(/[^0-9]/g, '');
+  return digits.length >= 8 ? digits.slice(0, 8) : '';
 }
 
 function brandLogoHtml(station, size = 20, darkBg = false) {
@@ -375,7 +381,10 @@ function heatColor(ratio) {
 function parseGviz(text) {
   const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?$/);
   if (!match) throw new Error('無法解析 gviz 回應');
-  const json = JSON.parse(match[1]);
+  return JSON.parse(match[1]);
+}
+
+function parseRowsFromGvizJson(json) {
   return (json.table.rows || [])
     .map(r => {
       const obj = {};
@@ -466,12 +475,29 @@ function renderAll(rows) {
   renderBrand('esso', 'Esso', rows, globalMinPts);
 }
 
-async function loadFromSheet() {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}`;
+async function loadX2DateFromSheet() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}&range=X2&_t=${Date.now()}`;
   try {
     const res = await fetch(url);
     const txt = await res.text();
-    liveRows = parseGviz(txt);
+    const json = parseGviz(txt);
+    const cell = json.table?.rows?.[0]?.c?.[0];
+    const ymd = normalizeYmdClient(cell ? (cell.f ?? cell.v ?? '') : '');
+    if (ymd) {
+      liveDate = ymd;
+      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
+      setVersionDateDisplay(liveDate);
+    }
+  } catch (_) {}
+}
+
+async function loadFromSheet() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}&_t=${Date.now()}`;
+  try {
+    const res = await fetch(url);
+    const txt = await res.text();
+    const json = parseGviz(txt);
+    liveRows = parseRowsFromGvizJson(json);
     localStorage.setItem(CACHE_KEY, JSON.stringify(liveRows));
     renderAll(liveRows);
   } catch (err) {
@@ -481,16 +507,17 @@ async function loadFromSheet() {
       renderAll(liveRows);
     }
   }
+  await loadX2DateFromSheet();
 }
 
 async function updatePricesFromCC() {
   const gasUrl = getGasUrl();
   if (!gasUrl) {
-    alert('請先喺「📜 歷史紀錄」入面貼上 Apps Script Web App URL（或喺 HTML 填好 GAS_WEBAPP_URL）');
+    alert('請先喺「📜 歷史紀錄」貼上 Apps Script Web App URL（或喺 HTML 填好 GAS_WEBAPP_URL）');
     openHistoryModal();
     return;
   }
-  const ok = confirm('將會：\n1) 先將現時 calc_preview 備份落 snapshots\n2) 從消委會拎最新牌價寫落 prices\n\n確認更新？');
+  const ok = confirm('將會：\n1) 用 calc_preview!X2 日期備份落 snapshots\n2) 從消委會拎最新牌價寫落 prices\n\n確認更新？');
   if (!ok) return;
 
   const btn = document.getElementById('updateBtn');
@@ -499,12 +526,8 @@ async function updatePricesFromCC() {
   btnText.textContent = '更新中...';
 
   try {
-    const res = await fetch(gasUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'update_prices' })
-    });
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${gasUrl}${sep}action=update_prices&_t=${Date.now()}`, { redirect: 'follow' });
     const rawText = await res.text();
     let data;
     try {
@@ -514,10 +537,14 @@ async function updatePricesFromCC() {
     }
     if (!data.ok) throw new Error(data.error || '更新失敗');
 
-    localStorage.setItem(UPDATE_DATE_KEY, data.update_date);
-    setVersionDateDisplay(data.update_date);
+    const nextDate = normalizeYmdClient(data.update_date) || String(data.update_date || '');
+    if (nextDate) {
+      liveDate = nextDate;
+      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
+      setVersionDateDisplay(liveDate);
+    }
     await loadFromSheet();
-    alert(`✅ 已備份並更新 ${data.updated_count} 條牌價`);
+    alert(`✅ 已備份 (${data.snapshot_version || '-'}) 並更新 ${data.updated_count} 條牌價`);
   } catch (err) {
     alert(`❌ 更新失敗：${err.message}`);
   } finally {
@@ -536,25 +563,28 @@ async function openHistoryModal() {
   }
   container.innerHTML = '載入中...';
   try {
-    const res = await fetch(`${gasUrl}?action=list_snapshots`, { redirect: 'follow' });
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${gasUrl}${sep}action=list_snapshots&_t=${Date.now()}`, { redirect: 'follow' });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '讀取失敗');
-    loadedSnapshots = data.snapshots || [];
 
+    const x2FromApi = normalizeYmdClient(data.live_date);
+    if (x2FromApi) {
+      liveDate = x2FromApi;
+      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
+      setVersionDateDisplay(liveDate);
+    }
+
+    loadedSnapshots = data.snapshots || [];
     if (!loadedSnapshots.length) {
       container.innerHTML = '暫無歷史備份紀錄。';
       return;
     }
 
-    if (!localStorage.getItem(UPDATE_DATE_KEY) && loadedSnapshots[0].date) {
-      localStorage.setItem(UPDATE_DATE_KEY, loadedSnapshots[0].date);
-      setVersionDateDisplay(loadedSnapshots[0].date);
-    }
-
     container.innerHTML = loadedSnapshots.map((s, idx) => `
       <div class="history-item">
         <div class="history-info">
-          <div class="history-time">📅 ${s.date}</div>
+          <div class="history-time">📅 ${s.version || s.date}</div>
           <div style="color:#666;font-size:11px;">${s.snapshot_id}</div>
         </div>
         <button class="btn-small" onclick="viewSnapshot(${idx})">查看</button>
@@ -576,7 +606,7 @@ function viewSnapshot(idx) {
       return;
     }
     renderAll(rows);
-    setVersionDateDisplay(`${s.date} (快照)`);
+    setVersionDateDisplay(`${s.version || s.date} (快照)`);
     closeModal('historyModal');
   } catch (err) {
     alert('無法解析 snapshot 內容');
@@ -585,14 +615,15 @@ function viewSnapshot(idx) {
 
 function returnToLive() {
   renderAll(liveRows);
-  setVersionDateDisplay(localStorage.getItem(UPDATE_DATE_KEY) || '未有更新');
+  setVersionDateDisplay(liveDate || '未有更新');
   closeModal('historyModal');
+  loadX2DateFromSheet();
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 renderBrandHeaders();
-setVersionDateDisplay(localStorage.getItem(UPDATE_DATE_KEY) || '未有更新');
+setVersionDateDisplay(liveDate || '未有更新');
 loadFromSheet();
 </script>
 </body>
