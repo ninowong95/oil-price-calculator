@@ -77,12 +77,12 @@ body {
   margin-bottom: 8px;
 }
 
-/* 第一行：最平 3 個方案（左中右：No.2, No.1, No.3） */
+/* 第一行：頒獎台式 Top 3（等闊，以高度分 No.1 / No.2 / No.3） */
 .top3-card {
   background: #1c1c1e;
   color: #fff;
   border-radius: 12px;
-  padding: 12px 10px;
+  padding: 12px 10px 10px 10px;
   margin-bottom: 12px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.15);
 }
@@ -90,7 +90,7 @@ body {
 .top3-card h2 {
   font-size: 13px;
   color: #ffd60a;
-  margin: 0 0 8px 0;
+  margin: 0 0 10px 0;
   text-align: center;
   border-bottom: 1px solid #38383a;
   padding-bottom: 4px;
@@ -98,28 +98,43 @@ body {
 
 .top3-grid {
   display: flex;
-  align-items: stretch;
+  align-items: flex-end; /* 底部對齊，形成頒獎台 */
   gap: 8px;
 }
 
 .top3-col {
-  flex: 1;
+  flex: 1; /* 三張等闊 */
+  min-width: 0;
   background: #2c2c2e;
-  border-radius: 10px;
-  padding: 9px 8px;
+  border-radius: 10px 10px 6px 6px;
+  padding: 9px 7px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 4px;
   border: 1px solid #3a3a3c;
 }
 
 .top3-col.rank-1 {
-  flex: 1.42;
+  min-height: 186px;
   background: #323026;
   border: 1.5px solid #ffd700;
-  padding: 11px 10px;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
+}
+
+.top3-col.rank-2 {
+  min-height: 162px;
+}
+
+.top3-col.rank-3 {
+  min-height: 146px;
+}
+
+.top3-top {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .top3-head {
@@ -131,10 +146,11 @@ body {
 
 .top3-badge {
   font-weight: 700;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 5px;
+  font-size: 10px;
+  padding: 2px 5px;
+  border-radius: 4px;
   display: inline-block;
+  white-space: nowrap;
 }
 
 .badge-1 { background: #ffd700; color: #000; }
@@ -142,12 +158,13 @@ body {
 .badge-3 { background: #cd7f32; color: #fff; }
 
 .top3-company {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-.top3-col.rank-1 .top3-company { font-size: 15px; }
 
 .top3-day {
   font-size: 11px;
@@ -156,26 +173,30 @@ body {
 }
 
 .top3-promo {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #e5e5ea;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 2px;
+}
+
+.top3-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .top3-line {
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: 10.5px;
+  line-height: 1.3;
   padding-top: 4px;
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
 .top3-line.pts { color: #ffd60a; font-weight: 700; }
 .top3-line.nop { color: #30d158; font-weight: 600; }
-.top3-col.rank-1 .top3-line { font-size: 12px; }
 
 /* 第二行：水平滑動容器 */
 .brands-container {
@@ -353,9 +374,9 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
 
 <div class="status-tag" id="statusText">正在連接 Google Sheets (calc_preview)…</div>
 
-<!-- 第一行：最平 3 個方案（左中右排 No.2 / No.1 / No.3） -->
+<!-- 第一行：頒獎台式最平 3 個方案（左中右排 No.2 / No.1 / No.3） -->
 <div class="top3-card">
-  <h2>🏆 最平 3 個入油方案（連積分優先）</h2>
+  <h2>🏆 最平 3 個入油方案（折實連積分優先）</h2>
   <div class="top3-grid" id="top3Grid"></div>
 </div>
 
@@ -380,10 +401,10 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
           <tr>
             <th style="text-align:left;">日/活動</th>
             <th style="text-align:left;">優惠方案</th>
-            <th>連分嘅價</th>
-            <th>減幾多蚊</th>
-            <th>吾連分嘅價</th>
-            <th>減幾多蚊</th>
+            <th>折實連積分</th>
+            <th>折扣</th>
+            <th>實付</th>
+            <th>折扣</th>
           </tr>
         </thead>
         <tbody id="caltex-table"></tbody>
@@ -409,10 +430,10 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
           <tr>
             <th style="text-align:left;">日/活動</th>
             <th style="text-align:left;">優惠方案</th>
-            <th>連分嘅價</th>
-            <th>減幾多蚊</th>
-            <th>吾連分嘅價</th>
-            <th>減幾多蚊</th>
+            <th>折實連積分</th>
+            <th>折扣</th>
+            <th>實付</th>
+            <th>折扣</th>
           </tr>
         </thead>
         <tbody id="shell-table"></tbody>
@@ -438,10 +459,10 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
           <tr>
             <th style="text-align:left;">日/活動</th>
             <th style="text-align:left;">優惠方案</th>
-            <th>連分嘅價</th>
-            <th>減幾多蚊</th>
-            <th>吾連分嘅價</th>
-            <th>減幾多蚊</th>
+            <th>折實連積分</th>
+            <th>折扣</th>
+            <th>實付</th>
+            <th>折扣</th>
           </tr>
         </thead>
         <tbody id="esso-table"></tbody>
@@ -467,7 +488,7 @@ td.nop-cut { font-weight: 600; color: #2c2c2e; }
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-const CACHE_KEY = 'oil_calc_preview_v3_cache';
+const CACHE_KEY = 'oil_calc_preview_v4_cache';
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -535,7 +556,7 @@ function renderTop3(rows) {
     .sort((a, b) => a._ptsPrice - b._ptsPrice)
     .slice(0, 3);
 
-  // 左中右排：No.2, No.1, No.3
+  // 左中右排：No.2, No.1, No.3（頒獎台高度差）
   const displayOrder = [
     { rank: 2, item: ranked[1], cls: 'rank-2', badgeCls: 'badge-2', label: 'No.2 銀' },
     { rank: 1, item: ranked[0], cls: 'rank-1', badgeCls: 'badge-1', label: 'No.1 金' },
@@ -545,24 +566,33 @@ function renderTop3(rows) {
   document.getElementById('top3Grid').innerHTML = displayOrder.map(({ item, cls, badgeCls, label }) => {
     return `
       <div class="top3-col ${cls}">
-        <div class="top3-head">
-          <span class="top3-badge ${badgeCls}">${label}</span>
-          <span class="top3-company">${item.station}</span>
+        <div class="top3-top">
+          <div class="top3-head">
+            <span class="top3-badge ${badgeCls}">${label}</span>
+            <span class="top3-company">${item.station}</span>
+          </div>
+          <div class="top3-day">${item.day_type || '-'}</div>
+          <div class="top3-promo">${item.note || ''}</div>
         </div>
-        <div class="top3-day">${item.day_type || '-'}</div>
-        <div class="top3-promo">${item.note || ''}</div>
-        <div class="top3-line pts">連分：$${fmt(item.disc_price_point)}（${fmtDisc(item.disc_point)}）</div>
-        <div class="top3-line nop">吾連分：$${fmt(item.disc_price)}（${fmtDisc(item.disc)}）</div>
+        <div class="top3-bottom">
+          <div class="top3-line pts">折實連積分：$${fmt(item.disc_price_point)}（${fmtDisc(item.disc_point)}）</div>
+          <div class="top3-line nop">實付：$${fmt(item.disc_price)}（${fmtDisc(item.disc)}）</div>
+        </div>
       </div>
     `;
   }).join('');
 }
 
-function renderBrand(brandKey, stationName, rows, minPts, maxPts) {
+function renderBrand(brandKey, stationName, rows) {
   const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
   const first = list[0] || {};
   document.getElementById(`${brandKey}-pPremium`).textContent = fmt(first.premium_price);
   document.getElementById(`${brandKey}-pStandard`).textContent = fmt(first.standard_price);
+
+  // 各油公司內獨立計算最平/最貴（折實連積分）
+  const brandPtsPrices = list.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
+  const minPts = brandPtsPrices.length ? Math.min(...brandPtsPrices) : 0;
+  const maxPts = brandPtsPrices.length ? Math.max(...brandPtsPrices) : 0;
 
   const tbody = document.getElementById(`${brandKey}-table`);
   tbody.innerHTML = list.map(r => {
@@ -589,14 +619,10 @@ function renderBrand(brandKey, stationName, rows, minPts, maxPts) {
 }
 
 function renderAll(rows) {
-  const ptsPrices = rows.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
-  const minPts = ptsPrices.length ? Math.min(...ptsPrices) : 0;
-  const maxPts = ptsPrices.length ? Math.max(...ptsPrices) : 0;
-
   renderTop3(rows);
-  renderBrand('caltex', 'Caltex', rows, minPts, maxPts);
-  renderBrand('shell', 'Shell', rows, minPts, maxPts);
-  renderBrand('esso', 'Esso', rows, minPts, maxPts);
+  renderBrand('caltex', 'Caltex', rows);
+  renderBrand('shell', 'Shell', rows);
+  renderBrand('esso', 'Esso', rows);
 }
 
 async function loadFromSheet() {
@@ -615,7 +641,7 @@ async function loadFromSheet() {
     const rows = parseGviz(txt);
     localStorage.setItem(CACHE_KEY, JSON.stringify({ verStr, rows }));
     renderAll(rows);
-    statusEl.textContent = `已同步 ${rows.length} 條優惠（紅黃綠按連分價比例）`;
+    statusEl.textContent = `已同步 ${rows.length} 條優惠（各公司內紅黃綠比較）`;
   } catch (err) {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached?.rows?.length) {
