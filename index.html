@@ -1,128 +1,422 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oil Price Calculator — UI Preview</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-    .wrap { max-width: 1180px; margin: 0 auto; }
-    h2 { margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    select, button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
-    }
-    button { cursor: pointer; font-weight: 600; }
-    button.active { border-color: var(--accent); color: var(--accent); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card.best { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
-    .price { font-size: 28px; font-weight: 700; margin: 6px 0; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      margin-top: 8px;
-      color: var(--muted);
-    }
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-    th { color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: none; }
-    #status { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>香港三類油站折扣即時比價</title>
+
+<!-- iOS PWA 設定 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="油價比價">
+
+<style>
+:root {
+  --primary: #007aff;
+  --bg: #f2f2f7;
+  --card-bg: #ffffff;
+  --border: #e5e5ea;
+}
+
+body {
+  margin: 0;
+  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  background-color: var(--bg);
+  color: #1c1c1e;
+}
+
+.header {
+  text-align: center;
+  padding: 8px 0 4px 0;
+}
+
+.header h1 {
+  font-size: 18px;
+  margin: 0 0 4px 0;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.version-tag {
+  font-size: 12px;
+  color: #8e8e93;
+  font-weight: 600;
+}
+
+.top-bar-btn {
+  background-color: #e5e5ea;
+  color: #1c1c1e;
+  border: none;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.top-bar-btn.primary {
+  background-color: var(--primary);
+  color: #fff;
+}
+
+/* 最平 3 個方案卡片 */
+.top3-card {
+  background: #1c1c1e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.top3-card h2 {
+  font-size: 13px;
+  color: #ffd60a;
+  margin: 0 0 8px 0;
+  text-align: center;
+  border-bottom: 1px solid #38383a;
+  padding-bottom: 4px;
+}
+
+.top3-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.top3-col {
+  flex: 1;
+  background: #2c2c2e;
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.top3-badge {
+  font-weight: bold;
+  font-size: 11px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  display: inline-block;
+}
+
+.badge-1 { background: #ffd700; color: #000; }
+.badge-2 { background: #c0c0c0; color: #000; }
+.badge-3 { background: #cd7f32; color: #fff; }
+
+.top3-company { font-size: 12px; font-weight: bold; color: #fff; }
+.top3-day { font-size: 10px; color: #aaa; margin: 2px 0; }
+.top3-promo {
+  font-size: 10px;
+  color: #ddd;
+  min-height: 26px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.top3-price { color: #30d158; font-weight: bold; font-size: 12px; margin-top: 4px; }
+.top3-pts-price { color: #ffd60a; font-size: 11px; }
+
+/* 水平滑動容器 */
+.brands-container {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.brand-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  flex: 0 0 95%;
+  max-width: 480px;
+  scroll-snap-align: start;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .brand-card { flex: 1; }
+}
+
+.brand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.brand-title-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.icon-caltex { background-color: #d32f2f; }
+.icon-shell { background-color: #ffd600; color: #000; }
+.icon-esso { background-color: #003399; }
+
+.brand-title { font-size: 16px; font-weight: bold; }
+.brand-caltex { color: #d32f2f; }
+.brand-shell { color: #d6a100; }
+.brand-esso { color: #003399; }
+
+.company-price-box {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.price-val {
+  color: #1c1c1e;
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.status-tag {
+  font-size: 11px;
+  color: #8e8e93;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  padding: 6px 2px;
+  text-align: center;
+}
+
+th {
+  color: #8e8e93;
+  font-weight: normal;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+td.day { font-weight: 600; text-align: left; }
+td.promo { font-size: 11px; color: #555; text-align: left; }
+td.price { font-weight: bold; color: #30d158; }
+td.pts-price { font-weight: bold; color: #d6a100; }
+td.disc { color: #ff9500; font-weight: bold; font-size: 11px; }
+
+/* 預留歷史紀錄 Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: #fff;
+  width: 90%;
+  max-width: 380px;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.modal h3 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.btn-cancel {
+  background: #e5e5ea;
+  color: #333;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+</style>
 </head>
 <body>
-<div class="wrap">
-  <h2>油價計算器（版面預覽 · 唯讀）</h2>
-  <div class="sub">Snapshot 儲存與牌價更新暫未接入，方便先調版面同欄位取捨。</div>
 
-  <div class="bar">
-    <select id="stationFilter">
-      <option value="">全部油站</option>
-      <option value="Esso">Esso</option>
-      <option value="Shell">Shell</option>
-      <option value="Caltex">Caltex</option>
-    </select>
-    <select id="dayFilter"><option value="">全部日子</option></select>
-    <select id="modeSelect">
-      <option value="disc_price_point">折實價（計積分）</option>
-      <option value="disc_price">折實價（只計折扣）</option>
-    </select>
-    <button id="upgradeOnlyBtn" type="button">只睇 Free Upgrade</button>
-    <button id="refreshBtn" type="button">重新載入</button>
-  </div>
+<div class="header">
+  <h1>⛽ 3大油站每日價錢比價</h1>
+</div>
 
-  <div id="status">準備中…</div>
-  <div id="cards" class="grid"></div>
+<div class="top-bar">
+  <button class="top-bar-btn" onclick="openModal('historyModal')">📜 歷史紀錄</button>
+  <div class="version-tag"><span id="versionDate">載入中...</span></div>
+  <button class="top-bar-btn primary" onclick="loadFromSheet()">
+    🔄 <span id="btnText">Refresh</span>
+  </button>
+</div>
 
-  <div class="table-wrap">
+<div class="status-tag" id="statusText">正在連接 Google Sheets (calc_preview)…</div>
+
+<div class="top3-card">
+  <h2>🏆 最平 3 個入油方案（連積分優先）</h2>
+  <div class="top3-grid" id="top3Grid"></div>
+</div>
+
+<!-- 由左至右：Caltex ➔ Shell ➔ Esso -->
+<div class="brands-container">
+
+  <!-- 1. Caltex -->
+  <div class="brand-card">
+    <div class="brand-header">
+      <div class="brand-title-box">
+        <span class="brand-icon icon-caltex">★</span>
+        <span class="brand-title brand-caltex">Caltex 加德士</span>
+      </div>
+    </div>
+    <div class="company-price-box">
+      <div>特級<span class="price-val" id="caltex-pPremium">-</span></div>
+      <div>普通<span class="price-val" id="caltex-pStandard">-</span></div>
+    </div>
     <table>
       <thead>
         <tr>
-          <th>油站</th>
-          <th>日子</th>
-          <th>Upgrade</th>
-          <th>折實價</th>
-          <th>牌價 (Std / Pre)</th>
-          <th>總油量 (L)</th>
-          <th>積分</th>
-          <th>備註</th>
+          <th style="width:20%; text-align:left;">日/活動</th>
+          <th style="width:34%; text-align:left;">優惠方案</th>
+          <th style="width:15%;">折後/L</th>
+          <th style="width:15%;">連積分/L</th>
+          <th style="width:16%;">連分總減</th>
         </tr>
       </thead>
-      <tbody id="tbody"></tbody>
+      <tbody id="caltex-table"></tbody>
     </table>
+  </div>
+
+  <!-- 2. Shell -->
+  <div class="brand-card">
+    <div class="brand-header">
+      <div class="brand-title-box">
+        <span class="brand-icon icon-shell">🐚</span>
+        <span class="brand-title brand-shell">Shell 殼牌</span>
+      </div>
+    </div>
+    <div class="company-price-box">
+      <div>特級<span class="price-val" id="shell-pPremium">-</span></div>
+      <div>普通<span class="price-val" id="shell-pStandard">-</span></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%; text-align:left;">日/活動</th>
+          <th style="width:34%; text-align:left;">優惠方案</th>
+          <th style="width:15%;">折後/L</th>
+          <th style="width:15%;">連積分/L</th>
+          <th style="width:16%;">連分總減</th>
+        </tr>
+      </thead>
+      <tbody id="shell-table"></tbody>
+    </table>
+  </div>
+
+  <!-- 3. Esso -->
+  <div class="brand-card">
+    <div class="brand-header">
+      <div class="brand-title-box">
+        <span class="brand-icon icon-esso">E</span>
+        <span class="brand-title brand-esso">Esso 埃索</span>
+      </div>
+    </div>
+    <div class="company-price-box">
+      <div>特級<span class="price-val" id="esso-pPremium">-</span></div>
+      <div>普通<span class="price-val" id="esso-pStandard">-</span></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%; text-align:left;">日/活動</th>
+          <th style="width:34%; text-align:left;">優惠方案</th>
+          <th style="width:15%;">折後/L</th>
+          <th style="width:15%;">連積分/L</th>
+          <th style="width:16%;">連分總減</th>
+        </tr>
+      </thead>
+      <tbody id="esso-table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- 預留：歷史紀錄 Modal（確定版面後先接 snapshots tab） -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <h3>📜 歷史紀錄（稍後接入）</h3>
+    <p style="font-size:13px; color:#666; line-height:1.5; margin:0;">
+      目前係純版面預覽模式，未接入 <strong>snapshots</strong> 儲存與還原。確定晒上面 UI 欄位之後，再接返 Google Apps Script 寫入與讀取歷史紀錄。
+    </p>
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal('historyModal')">關閉</button>
+    </div>
   </div>
 </div>
 
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-const CACHE_KEY = 'oil_calc_preview_ui_cache_v1';
+const CACHE_KEY = 'oil_calc_preview_v2_cache';
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -132,21 +426,19 @@ const COLUMNS = [
   'disc','disc_point'
 ];
 
-let rowsData = [];
-let upgradeOnly = false;
-
 function toNum(v) {
   const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, ''));
   return Number.isFinite(n) ? n : null;
 }
 
-function isTrue(v) {
-  return v === true || String(v).toUpperCase() === 'TRUE';
+function fmt(v) {
+  const n = toNum(v);
+  return n !== null ? n.toFixed(2) : '-';
 }
 
 function parseGviz(text) {
   const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?$/);
-  if (!match) throw new Error('無法解析 gviz 回應');
+  if (!match) throw new Error('無法解析 gviz 回應（請確認 Sheet 權限）');
   const json = JSON.parse(match[1]);
   return (json.table.rows || [])
     .map(r => {
@@ -160,94 +452,99 @@ function parseGviz(text) {
     .filter(r => String(r.station || '').trim() !== '');
 }
 
-async function loadData() {
-  const statusEl = document.getElementById('status');
+function renderBrand(brandKey, stationName, rows) {
+  const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
+  const first = list[0] || {};
+  document.getElementById(`${brandKey}-pPremium`).textContent = fmt(first.premium_price);
+  document.getElementById(`${brandKey}-pStandard`).textContent = fmt(first.standard_price);
+
+  const tbody = document.getElementById(`${brandKey}-table`);
+  tbody.innerHTML = list.map(r => {
+    const discVal = toNum(r.disc_point);
+    const discStr = discVal !== null ? `-$${Math.abs(discVal).toFixed(2)}` : '-';
+    const upgradeMark = (r.free_upgrade === true || String(r.free_upgrade).toUpperCase() === 'TRUE') ? ' ⬆' : '';
+    return `
+      <tr>
+        <td class="day">${r.day_type || '-'}</td>
+        <td class="promo">${r.note || ''}${upgradeMark}</td>
+        <td class="price">$${fmt(r.disc_price)}</td>
+        <td class="pts-price">$${fmt(r.disc_price_point)}</td>
+        <td class="disc">${discStr}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" style="color:#8e8e93;padding:12px;">暫無數據</td></tr>';
+}
+
+function renderTop3(rows) {
+  const ranked = rows
+    .map(r => ({
+      ...r,
+      _sortPrice: toNum(r.disc_price_point) ?? toNum(r.disc_price)
+    }))
+    .filter(r => r._sortPrice !== null)
+    .sort((a, b) => a._sortPrice - b._sortPrice)
+    .slice(0, 3);
+
+  const badges = ['badge-1', 'badge-2', 'badge-3'];
+  const badgeTexts = ['No.1 金', 'No.2 銀', 'No.3 銅'];
+
+  document.getElementById('top3Grid').innerHTML = ranked.map((r, i) => `
+    <div class="top3-col">
+      <div>
+        <span class="top3-badge ${badges[i]}">${badgeTexts[i]}</span>
+        <div class="top3-company">${r.station}</div>
+        <div class="top3-day">${r.day_type}</div>
+        <div class="top3-promo">${r.note || ''}</div>
+      </div>
+      <div>
+        <div class="top3-price">$${fmt(r.disc_price)}/L</div>
+        <div class="top3-pts-price">連分:$${fmt(r.disc_price_point)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAll(rows) {
+  renderBrand('caltex', 'Caltex', rows);
+  renderBrand('shell', 'Shell', rows);
+  renderBrand('esso', 'Esso', rows);
+  renderTop3(rows);
+}
+
+async function loadFromSheet() {
+  const btnText = document.getElementById('btnText');
+  const statusEl = document.getElementById('statusText');
+  btnText.textContent = '更新中...';
+
+  const now = new Date();
+  const verStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('versionDate').textContent = verStr;
+
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}`;
   try {
-    statusEl.textContent = '正在讀取 calc_preview…';
     const res = await fetch(url);
     const txt = await res.text();
-    rowsData = parseGviz(txt);
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), rows: rowsData }));
-    statusEl.textContent = `已載入 ${rowsData.length} 條紀錄`;
+    const rows = parseGviz(txt);
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ verStr, rows }));
+    renderAll(rows);
+    statusEl.textContent = `已同步 ${rows.length} 條優惠（唯讀預覽）`;
   } catch (err) {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached?.rows?.length) {
-      rowsData = cached.rows;
-      statusEl.textContent = `讀取失敗，改用本機快取（${cached.savedAt}）`;
+      renderAll(cached.rows);
+      statusEl.textContent = `讀取失敗，顯示本機快取（${cached.verStr}）`;
     } else {
       statusEl.textContent = `讀取失敗：${err.message}`;
     }
+  } finally {
+    btnText.textContent = 'Refresh';
   }
-  populateDays();
-  render();
 }
 
-function populateDays() {
-  const sel = document.getElementById('dayFilter');
-  const prev = sel.value;
-  const days = [...new Set(rowsData.map(r => r.day_type).filter(Boolean))];
-  sel.innerHTML = '<option value="">全部日子</option>' + days.map(d => `<option value="${d}">${d}</option>`).join('');
-  if (days.includes(prev)) sel.value = prev;
-}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-function render() {
-  const st = document.getElementById('stationFilter').value;
-  const day = document.getElementById('dayFilter').value;
-  const mode = document.getElementById('modeSelect').value;
-
-  const list = rowsData
-    .filter(r => (!st || r.station === st) && (!day || r.day_type === day) && (!upgradeOnly || isTrue(r.free_upgrade)))
-    .map(r => ({ ...r, _price: toNum(r[mode]) }))
-    .filter(r => r._price !== null)
-    .sort((a, b) => a._price - b._price);
-
-  const minPrice = list.length ? list[0]._price : null;
-
-  document.getElementById('cards').innerHTML = list.slice(0, 6).map(r => {
-    const isBest = minPrice !== null && Math.abs(r._price - minPrice) < 1e-6;
-    return `
-      <div class="card ${isBest ? 'best' : ''}">
-        <div class="muted">${r.station} · ${r.day_type}${isTrue(r.free_upgrade) ? ' · Free Upgrade' : ''}</div>
-        <div class="price">$${r._price.toFixed(2)}<span class="muted">/L</span></div>
-        <div class="muted">${r.note || ''}</div>
-        <div class="meta">
-          <span>折扣: -$${toNum(r.discount_per_l) ?? 0}/L</span>
-          <span>總油量: ${(toNum(r.volume_total) ?? 0).toFixed(1)}L</span>
-        </div>
-      </div>
-    `;
-  }).join('') || '<div class="muted">冇符合條件嘅紀錄</div>';
-
-  document.getElementById('tbody').innerHTML = list.map(r => {
-    const std = toNum(r.standard_price);
-    const pre = toNum(r.premium_price);
-    return `
-      <tr>
-        <td>${r.station}</td>
-        <td>${r.day_type}</td>
-        <td>${isTrue(r.free_upgrade) ? 'YES' : '-'}</td>
-        <td><strong>$${r._price.toFixed(2)}</strong></td>
-        <td>${std !== null ? std.toFixed(2) : '-'} / ${pre !== null ? pre.toFixed(2) : '-'}</td>
-        <td>${(toNum(r.volume_total) ?? 0).toFixed(2)}</td>
-        <td>${toNum(r.point_earned) ?? 0}</td>
-        <td>${r.note || ''}</td>
-      </tr>
-    `;
-  }).join('');
-}
-
-document.getElementById('stationFilter').addEventListener('change', render);
-document.getElementById('dayFilter').addEventListener('change', render);
-document.getElementById('modeSelect').addEventListener('change', render);
-document.getElementById('refreshBtn').addEventListener('click', loadData);
-document.getElementById('upgradeOnlyBtn').addEventListener('click', e => {
-  upgradeOnly = !upgradeOnly;
-  e.currentTarget.classList.toggle('active', upgradeOnly);
-  render();
-});
-
-loadData();
+loadFromSheet();
 </script>
 </body>
 </html>
