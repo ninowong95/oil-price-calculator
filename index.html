@@ -684,6 +684,31 @@ function parseRowsFromGvizJson(json) {
     .filter(r => String(r.station || '').trim() !== '');
 }
 
+function checkSamePriceAlert(rows) {
+  const stations = ['Caltex', 'Esso', 'Shell'];
+  const sameList = [];
+
+  stations.forEach(name => {
+    const row = rows.find(r => String(r.station || '').trim().toLowerCase() === name.toLowerCase());
+    if (!row) return;
+    const prem = toNum(row.premium_price);
+    const std = toNum(row.standard_price);
+    if (prem !== null && std !== null && Math.abs(prem - std) < 1e-6) {
+      sameList.push(`${name} ($${prem.toFixed(2)})`);
+    }
+  });
+
+  if (!sameList.length) {
+    lastPriceAlertKey = '';
+    return;
+  }
+
+  const key = `${liveDate}|${sameList.join(',')}`;
+  if (key === lastPriceAlertKey) return;
+  lastPriceAlertKey = key;
+  alert(`⚠️ 注意：以下油站特級同普通牌價相同，請按 Edit 檢查及修正：\n${sameList.join('\n')}`);
+}
+
 function setEditActions(brandKey, stationName, isEditing, saving = false) {
   const el = document.getElementById(`${brandKey}-edit-actions`);
   if (!el) return;
@@ -1240,7 +1265,6 @@ function renderTrendChart() {
     });
   });
 
-  // 在各油站最新日期右側空白位放細 logo（自動垂直防重疊）
   const endLogos = [];
   const logoMap = {
     caltex: 'images/caltex.png',
@@ -1332,6 +1356,7 @@ async function loadFromSheet() {
 
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(liveRows)); } catch (_) {}
   renderAll(liveRows);
+  checkSamePriceAlert(liveRows);
   renderTrendChart();
 }
 
@@ -1347,6 +1372,7 @@ async function updatePricesFromCC() {
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || '更新失敗');
     pricesTabMap = {};
+    lastPriceAlertKey = '';
     await new Promise(r => setTimeout(r, 1800));
     await loadFromSheet();
     await fetchSnapshotsForTrend();
@@ -1441,6 +1467,7 @@ try {
   if (Array.isArray(cached) && cached.length) {
     liveRows = cached;
     renderAll(liveRows);
+    checkSamePriceAlert(liveRows);
   }
 } catch (_) {}
 loadFromSheet().catch(() => {});
