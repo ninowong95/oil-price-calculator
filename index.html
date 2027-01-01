@@ -18,7 +18,7 @@
   --border: #e5e5ea;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
 
 body {
@@ -229,8 +229,9 @@ body {
 
 .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; font-size: 10.5px; }
-table.promo-edit-table { width: 760px; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
-th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; }
+/* 日/活動、優惠方案減 1/3；其餘 4 格減半 */
+table.promo-edit-table { width: 532px; max-width: 532px; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; min-width: 0; overflow: hidden; }
 th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
 
 col.c-day   { width: 14%; }
@@ -255,10 +256,11 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 .global-best-text .price-sub { color: #dc2626 !important; font-weight: 900 !important; }
 
 .promo-input {
-  width: 100%; padding: 5px 4px; font-size: 11px; border: 1px solid #c7c7cc;
+  display: block; width: 100%; min-width: 0; max-width: 100%; padding: 4px 3px; font-size: 10.5px; border: 1px solid #c7c7cc;
   border-radius: 5px; background: #fff; color: #1c1c1e;
 }
-.promo-input.num { text-align: right; }
+.promo-input::placeholder { color: #9ca3af; }
+.promo-input.num { text-align: right; -moz-appearance: textfield; appearance: none; -webkit-appearance: none; }
 .promo-edit-toolbar {
   display: flex; justify-content: space-between; align-items: center;
   margin: 6px 2px 4px 2px; font-size: 11px; color: #666;
@@ -268,8 +270,8 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
 }
 .del-row-btn {
-  background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;
-  border-radius: 5px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  background: transparent; border: none; padding: 2px 3px;
+  font-size: 15px; line-height: 1; cursor: pointer;
 }
 
 /* 歷史紀錄 Modal */
@@ -684,7 +686,7 @@ async function startEditStation(brandKey, stationName) {
   };
   setEditActions(brandKey, stationName, true, false);
   renderPriceBox(brandKey, stationName, liveRows);
-  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:#666;padding:4px;">載入 promotion 資料中...</div>';
+  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:#666;padding:4px;">載入 promotions 資料中...</div>';
 
   try {
     const sep = gasUrl.includes('?') ? '&' : '?';
@@ -850,122 +852,59 @@ function renderBrand(brandKey, stationName, rows, globalMinPay, globalMinPts) {
         <td class="promo">${escapeHtml(r.note || '')}</td>
         <td class="num">${fmtSpend(r.spend_min)}</td>
         <td class="num">${fmtVol(r.volume_total)}</td>
-        <td class="num ${bestPayCls}">
-          <div class="price-stack">
-            <span class="price-main">$${fmt(r.disc_price)}</span>
-            <span class="price-sub">(${fmtDisc(r.disc)})</span>
-          </div>
-        </td>
-        <td class="num ${bestPtsCls}">
-          <div class="price-stack">
-            <span class="price-main">$${fmt(r.disc_price_point)}</span>
-            <span class="price-sub">(${fmtDisc(r.disc_point)})</span>
-          </div>
-        </td>
+        <td class="num ${bestPayCls}">$${fmt(r.disc_price)}</td>
+        <td class="num ${bestPtsCls}">$${fmt(r.disc_price_point)}</td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="6" style="color:#8e8e93;padding:12px;">暫無數據</td></tr>';
-}
-
-function checkSameBasePriceAlert(rows) {
-  const stations = ['Caltex', 'Shell', 'Esso'];
-  const matched = [];
-  stations.forEach(station => {
-    const row = rows.find(r => String(r.station).trim().toLowerCase() === station.toLowerCase());
-    if (!row) return;
-    const prem = toNum(row.premium_price);
-    const std = toNum(row.standard_price);
-    if (prem !== null && std !== null && Math.abs(prem - std) < 1e-6) {
-      matched.push(`${station} (${prem.toFixed(2)})`);
-    }
-  });
-  if (!matched.length) return;
-  const sig = matched.join('|');
-  if (sig === lastPriceAlertKey) return;
-  lastPriceAlertKey = sig;
-  confirm('修正牌價');
+  }).join('');
 }
 
 function renderAll(rows) {
+  renderTop3(rows);
   const allPay = rows.map(r => toNum(r.disc_price)).filter(v => v !== null);
   const allPts = rows.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
   const globalMinPay = allPay.length ? Math.min(...allPay) : null;
   const globalMinPts = allPts.length ? Math.min(...allPts) : null;
 
-  renderTop3(rows);
   renderBrand('caltex', 'Caltex', rows, globalMinPay, globalMinPts);
   renderBrand('shell', 'Shell', rows, globalMinPay, globalMinPts);
   renderBrand('esso', 'Esso', rows, globalMinPay, globalMinPts);
-  checkSameBasePriceAlert(rows);
-}
-
-async function loadX2DateFromSheet() {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}&range=X2&_t=${Date.now()}`;
-  try {
-    const res = await fetch(url);
-    const txt = await res.text();
-    const json = parseGviz(txt);
-    const cell = json.table?.rows?.[0]?.c?.[0];
-    const ymd = normalizeYmdClient(cell ? (cell.f ?? cell.v ?? '') : '');
-    if (ymd) {
-      liveDate = ymd;
-      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
-      setVersionDateDisplay(liveDate);
-    }
-  } catch (_) {}
 }
 
 async function loadFromSheet() {
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(TAB_NAME)}&_t=${Date.now()}`;
-  try {
-    const res = await fetch(url);
-    const txt = await res.text();
-    const json = parseGviz(txt);
-    liveRows = parseRowsFromGvizJson(json);
-    localStorage.setItem(CACHE_KEY, JSON.stringify(liveRows));
-    renderAll(liveRows);
-  } catch (err) {
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (Array.isArray(cached) && cached.length) {
-      liveRows = cached;
-      renderAll(liveRows);
-    }
+  const res = await fetch(url);
+  const text = await res.text();
+  const json = parseGviz(text);
+  liveRows = parseRowsFromGvizJson(json);
+
+  const x2Cell = json.table.rows?.[0]?.c?.[23];
+  const x2Date = normalizeYmdClient(x2Cell?.f || x2Cell?.v || '');
+  if (x2Date) {
+    liveDate = x2Date;
+    localStorage.setItem(UPDATE_DATE_KEY, liveDate);
+    setVersionDateDisplay(liveDate);
   }
-  await loadX2DateFromSheet();
+
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(liveRows)); } catch (_) {}
+  renderAll(liveRows);
 }
 
 async function updatePricesFromCC() {
   const gasUrl = getGasUrl();
-  if (!gasUrl || gasUrl.includes('你的最新部署ID')) {
-    alert('請先喺 index.html 填好 GAS_WEBAPP_URL');
-    return;
-  }
-  const ok = confirm('將會：\n1) 用 calc_preview!X2 日期備份落 snapshots\n2) 從消委會拎最新牌價寫落 prices\n\n確認更新？');
-  if (!ok) return;
-
   const btn = document.getElementById('updateBtn');
   const btnText = document.getElementById('btnText');
   btn.disabled = true;
   btnText.textContent = '更新中...';
-
   try {
     const sep = gasUrl.includes('?') ? '&' : '?';
     const res = await fetch(`${gasUrl}${sep}action=update_prices&_t=${Date.now()}`, { redirect: 'follow' });
-    const rawText = await res.text();
-    let data;
-    try { data = JSON.parse(rawText); } catch { throw new Error(`非 JSON 回應（HTTP ${res.status}）：${rawText.slice(0, 120)}`); }
+    const data = await res.json();
     if (!data.ok) throw new Error(data.error || '更新失敗');
-
-    const nextDate = normalizeYmdClient(data.update_date) || String(data.update_date || '');
-    if (nextDate) {
-      liveDate = nextDate;
-      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
-      setVersionDateDisplay(liveDate);
-    }
     pricesTabMap = {};
-    lastPriceAlertKey = '';
+    await new Promise(r => setTimeout(r, 1800));
     await loadFromSheet();
-    alert(`✅ 已備份 (${data.snapshot_version || '-'}) 並更新 ${data.updated_count} 條牌價`);
+    alert(`✅ 已更新牌價（${data.update_date || liveDate || ''}）`);
   } catch (err) {
     alert(`❌ 更新失敗：${err.message}`);
   } finally {
@@ -974,43 +913,35 @@ async function updatePricesFromCC() {
   }
 }
 
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
 function renderHistoryPage() {
   const container = document.getElementById('historyListContainer');
   const pager = document.getElementById('historyPagination');
-  const pageInfo = document.getElementById('historyPageInfo');
-  const prevBtn = document.getElementById('prevPageBtn');
-  const nextBtn = document.getElementById('nextPageBtn');
-
   if (!loadedSnapshots.length) {
-    container.innerHTML = '暫無歷史備份紀錄。';
+    container.innerHTML = '暫無歷史快照';
     pager.style.display = 'none';
     return;
   }
+  const totalPages = Math.ceil(loadedSnapshots.length / HISTORY_PAGE_SIZE);
+  historyPage = Math.max(1, Math.min(totalPages, historyPage));
+  const slice = loadedSnapshots.slice((historyPage - 1) * HISTORY_PAGE_SIZE, historyPage * HISTORY_PAGE_SIZE);
 
-  const totalPages = Math.max(1, Math.ceil(loadedSnapshots.length / HISTORY_PAGE_SIZE));
-  if (historyPage < 1) historyPage = 1;
-  if (historyPage > totalPages) historyPage = totalPages;
-
-  const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
-  const pageItems = loadedSnapshots.slice(start, start + HISTORY_PAGE_SIZE);
-
-  container.innerHTML = pageItems.map((s, offset) => {
-    const idx = start + offset;
-    return `
-      <div class="history-item">
-        <div class="history-info">
-          <div class="history-time">📅 ${escapeHtml(s.version || s.date)}</div>
-          <div style="color:#666;font-size:11px;">${escapeHtml(s.snapshot_id)}</div>
-        </div>
-        <button class="btn-small" onclick="viewSnapshot(${idx})">查看</button>
+  container.innerHTML = slice.map((s, i) => `
+    <div class="history-item">
+      <div class="history-info">
+        <div class="history-time">${escapeHtml(s.date || s.snapshot_id)}</div>
+        <div>${escapeHtml(s.saved_at || '')}</div>
       </div>
-    `;
-  }).join('');
+      <button class="btn-small" onclick="applySnapshot(${(historyPage - 1) * HISTORY_PAGE_SIZE + i})">套用</button>
+    </div>
+  `).join('');
 
   pager.style.display = 'flex';
-  pageInfo.textContent = `第 ${historyPage} / ${totalPages} 頁`;
-  prevBtn.disabled = historyPage <= 1;
-  nextBtn.disabled = historyPage >= totalPages;
+  document.getElementById('historyPageInfo').textContent = `第 ${historyPage} / ${totalPages} 頁`;
+  document.getElementById('prevPageBtn').disabled = historyPage <= 1;
+  document.getElementById('nextPageBtn').disabled = historyPage >= totalPages;
 }
 
 function changeHistoryPage(delta) {
@@ -1018,69 +949,54 @@ function changeHistoryPage(delta) {
   renderHistoryPage();
 }
 
-async function openHistoryModal() {
-  document.getElementById('historyModal').classList.add('open');
-  const container = document.getElementById('historyListContainer');
-  const pager = document.getElementById('historyPagination');
-  const gasUrl = getGasUrl();
-  if (!gasUrl || gasUrl.includes('你的最新部署ID')) {
-    container.innerHTML = '請先喺 index.html 填好 GAS_WEBAPP_URL。';
-    pager.style.display = 'none';
-    return;
-  }
-  container.innerHTML = '載入中...';
-  pager.style.display = 'none';
+function applySnapshot(idx) {
+  const snap = loadedSnapshots[idx];
+  if (!snap) return;
   try {
-    const sep = gasUrl.includes('?') ? '&' : '?';
-    const res = await fetch(`${gasUrl}${sep}action=list_snapshots&_t=${Date.now()}`, { redirect: 'follow' });
-    const data = await res.json();
-    if (!data.ok) throw new Error(data.error || '讀取失敗');
-
-    const x2FromApi = normalizeYmdClient(data.live_date);
-    if (x2FromApi) {
-      liveDate = x2FromApi;
-      localStorage.setItem(UPDATE_DATE_KEY, liveDate);
-      setVersionDateDisplay(liveDate);
-    }
-
-    loadedSnapshots = data.snapshots || [];
-    historyPage = 1;
-    renderHistoryPage();
-  } catch (err) {
-    container.innerHTML = `讀取失敗：${err.message}`;
-  }
-}
-
-function viewSnapshot(idx) {
-  const s = loadedSnapshots[idx];
-  if (!s) return;
-  try {
-    const parsed = JSON.parse(s.payload_json || '{}');
-    const rows = parsed.preview_rows || [];
-    if (!rows.length) {
-      alert('呢筆 snapshot 入面冇 preview_rows');
-      return;
-    }
+    const payload = JSON.parse(snap.payload_json || '{}');
+    const rows = Array.isArray(payload.preview_rows) ? payload.preview_rows : [];
     renderAll(rows);
-    setVersionDateDisplay(`${s.version || s.date} (快照)`);
+    setVersionDateDisplay(snap.date || snap.snapshot_id);
     closeModal('historyModal');
   } catch (err) {
-    alert('無法解析 snapshot 內容');
+    alert(`❌ 載入快照失敗：${err.message}`);
   }
 }
 
 function returnToLive() {
+  setVersionDateDisplay(liveDate);
   renderAll(liveRows);
-  setVersionDateDisplay(liveDate || '未有更新');
   closeModal('historyModal');
-  loadX2DateFromSheet();
 }
 
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+async function openHistoryModal() {
+  openModal('historyModal');
+  const container = document.getElementById('historyListContainer');
+  container.innerHTML = '載入中...';
+  try {
+    const gasUrl = getGasUrl();
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${gasUrl}${sep}action=list_snapshots&_t=${Date.now()}`, { redirect: 'follow' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '讀取失敗');
+    loadedSnapshots = Array.isArray(data.snapshots) ? data.snapshots : [];
+    historyPage = 1;
+    renderHistoryPage();
+  } catch (err) {
+    container.innerHTML = `載入失敗：${escapeHtml(err.message)}`;
+  }
+}
 
 renderBrandHeaders();
-setVersionDateDisplay(liveDate || '未有更新');
-loadFromSheet();
+setVersionDateDisplay(liveDate);
+try {
+  const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+  if (Array.isArray(cached) && cached.length) {
+    liveRows = cached;
+    renderAll(liveRows);
+  }
+} catch (_) {}
+loadFromSheet().catch(() => {});
 </script>
 </body>
 </html>
