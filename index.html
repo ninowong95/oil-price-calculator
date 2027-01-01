@@ -89,19 +89,22 @@ body {
   gap: 6px;
   border: 1px solid #3a3a3c;
 }
+/* 只有第一名較高，第二與第三名高度一致 */
 .top3-col.rank-1 {
-  min-height: 274px;
+  min-height: 292px;
   background: #323026;
   border: 2px solid #ffd700;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
 }
-.top3-col.rank-2 { min-height: 248px; }
-.top3-col.rank-3 { min-height: 230px; }
+.top3-col.rank-2,
+.top3-col.rank-3 {
+  min-height: 258px;
+}
 .top3-top { display: flex; flex-direction: column; gap: 4px; }
-.top3-head { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.top3-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .top3-medal { font-size: 20px; line-height: 1.1; }
 .top3-col.rank-1 .top3-medal { font-size: 24px; }
-.top3-brand-row { display: flex; align-items: center; justify-content: center; min-height: 20px; }
+.top3-brand-row { display: flex; align-items: center; justify-content: center; min-height: 36px; }
 .top3-day { font-size: 13px; color: #d1d1d6; font-weight: 700; text-align: center; }
 .top3-promo {
   font-size: 11.5px; color: #f2f2f7; line-height: 1.25; text-align: center;
@@ -118,8 +121,8 @@ body {
 .top3-val { font-size: 13px; font-weight: 800; white-space: nowrap; display: block; }
 .top3-col.rank-1 .top3-val { font-size: 14px; }
 .top3-disc { font-size: 11.5px; font-weight: 700; white-space: nowrap; display: block; }
-.top3-line.nop { color: #ffd60a; } /* 實付改用金色 */
-.top3-line.pts { color: #30d158; } /* 折實連積分改用綠色 */
+.top3-line.nop { color: #30d158; } /* 實付：綠色 */
+.top3-line.pts { color: #ffd60a; } /* 連積分：黃色 */
 
 /* 第二行：滿版單張水平滑動 */
 .brands-container {
@@ -148,7 +151,8 @@ body {
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 2px solid var(--border); padding: 0 4px 8px 4px; margin-bottom: 8px;
 }
-.brand-title-box { display: flex; align-items: center; gap: 8px; }
+.brand-title-box { display: flex; align-items: center; gap: 10px; }
+.brand-name-text { font-size: 20px; font-weight: 800; color: #1c1c1e; letter-spacing: 0.2px; }
 .company-price-box {
   background: #f8f9fa; border-radius: 8px; padding: 7px 10px; margin: 0 2px 8px 2px;
   display: flex; justify-content: space-around; align-items: center;
@@ -156,31 +160,31 @@ body {
 }
 .price-val { color: #1c1c1e; font-size: 14px; font-weight: 700; margin-left: 4px; }
 .table-scroll { width: 100%; overflow-x: hidden; }
-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; font-size: 10px; }
-th, td { padding: 6px 1.5px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; }
-th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9px; white-space: nowrap; }
+table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; font-size: 10.5px; }
+th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; }
+th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
 
-col.c-day   { width: 12%; }
-col.c-promo { width: 20%; }
-col.c-spend { width: 11%; }
-col.c-vol   { width: 10%; }
-col.c-nop   { width: 12%; }
-col.c-ndisc { width: 11%; }
-col.c-pts   { width: 13%; }
-col.c-pdisc { width: 11%; }
+/* 6 欄比例：日/活動、優惠方案、金額、油量、實付、連優惠 */
+col.c-day   { width: 14%; }
+col.c-promo { width: 25%; }
+col.c-spend { width: 13%; }
+col.c-vol   { width: 12%; }
+col.c-nop   { width: 18%; }
+col.c-pts   { width: 18%; }
 
 tr.brand-best-row td { border-top: 2.5px solid #16a34a; border-bottom: 2.5px solid #16a34a; }
 tr.brand-best-row td:first-child { border-left: 2.5px solid #16a34a; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
 tr.brand-best-row td:last-child { border-right: 2.5px solid #16a34a; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
 
-td.day { font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-td.promo { font-size: 9.5px; color: #2c2c2e; text-align: left; line-height: 1.25; word-break: break-word; }
-td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
-td.nop-price { font-weight: 800; color: #b45309; }
-td.nop-cut { font-weight: 800; color: #b45309; }
-td.pts-price { font-weight: 700; color: #15803d; }
-td.pts-cut { font-weight: 700; color: #15803d; }
-.global-best-text { color: #dc2626 !important; font-weight: 900 !important; }
+td.day { font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1c1c1e; }
+td.promo { font-size: 10px; color: #1c1c1e; text-align: left; line-height: 1.25; word-break: break-word; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e; }
+.price-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.25; color: #1c1c1e; }
+.price-main { font-weight: 800; color: #1c1c1e; }
+.price-sub { font-size: 9.5px; font-weight: 600; color: #1c1c1e; }
+.global-best-text,
+.global-best-text .price-main,
+.global-best-text .price-sub { color: #dc2626 !important; font-weight: 900 !important; }
 
 /* 歷史紀錄 Modal */
 .modal-overlay {
@@ -192,24 +196,33 @@ td.pts-cut { font-weight: 700; color: #15803d; }
 .modal-overlay.open { opacity: 1; pointer-events: auto; }
 .modal {
   background: #fff; width: 92%; max-width: 400px; border-radius: 14px;
-  padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 82vh; overflow-y: auto;
+  padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 84vh; overflow-y: auto;
 }
 .modal h3 { margin: 0 0 10px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.modal-top-actions {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; gap: 8px;
+}
 .history-item {
   background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px;
   padding: 9px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 .history-info { font-size: 12px; }
 .history-time { font-weight: 700; color: var(--primary); }
+.pagination-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  font-size: 12px; color: #555;
+}
 .btn-small {
   background: var(--primary); color: #fff; border: none; padding: 6px 10px;
   border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
+.btn-small:disabled { opacity: 0.45; cursor: default; }
 .btn-cancel {
-  background: #e5e5ea; color: #333; border: none; padding: 8px 14px;
-  border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: #e5e5ea; color: #333; border: none; padding: 7px 14px;
+  border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
 }
-.modal-buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
 </style>
 </head>
 <body>
@@ -226,9 +239,9 @@ td.pts-cut { font-weight: 700; color: #15803d; }
   </button>
 </div>
 
-<!-- 第一行：頒獎台式最平 3 個方案（按實付排名） -->
+<!-- 第一行：頒獎台式最平 3 個方案 -->
 <div class="top3-card">
-  <h2>🏆 最平 3 個入油方案（實付）</h2>
+  <h2>🏆 最平 3 個入油方案</h2>
   <div class="top3-grid" id="top3Grid"></div>
 </div>
 
@@ -244,12 +257,12 @@ td.pts-cut { font-weight: 700; color: #15803d; }
       <table>
         <colgroup>
           <col class="c-day"><col class="c-promo"><col class="c-spend"><col class="c-vol">
-          <col class="c-nop"><col class="c-ndisc"><col class="c-pts"><col class="c-pdisc">
+          <col class="c-nop"><col class="c-pts">
         </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th><th style="text-align:left;">優惠方案</th>
-            <th>金額</th><th>油量</th><th>實付</th><th>折扣</th><th>折實連積分</th><th>折扣</th>
+            <th>金額</th><th>油量</th><th>實付</th><th>連優惠</th>
           </tr>
         </thead>
         <tbody id="caltex-table"></tbody>
@@ -267,12 +280,12 @@ td.pts-cut { font-weight: 700; color: #15803d; }
       <table>
         <colgroup>
           <col class="c-day"><col class="c-promo"><col class="c-spend"><col class="c-vol">
-          <col class="c-nop"><col class="c-ndisc"><col class="c-pts"><col class="c-pdisc">
+          <col class="c-nop"><col class="c-pts">
         </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th><th style="text-align:left;">優惠方案</th>
-            <th>金額</th><th>油量</th><th>實付</th><th>折扣</th><th>折實連積分</th><th>折扣</th>
+            <th>金額</th><th>油量</th><th>實付</th><th>連優惠</th>
           </tr>
         </thead>
         <tbody id="shell-table"></tbody>
@@ -290,12 +303,12 @@ td.pts-cut { font-weight: 700; color: #15803d; }
       <table>
         <colgroup>
           <col class="c-day"><col class="c-promo"><col class="c-spend"><col class="c-vol">
-          <col class="c-nop"><col class="c-ndisc"><col class="c-pts"><col class="c-pdisc">
+          <col class="c-nop"><col class="c-pts">
         </colgroup>
         <thead>
           <tr>
             <th style="text-align:left;">日/活動</th><th style="text-align:left;">優惠方案</th>
-            <th>金額</th><th>油量</th><th>實付</th><th>折扣</th><th>折實連積分</th><th>折扣</th>
+            <th>金額</th><th>油量</th><th>實付</th><th>連優惠</th>
           </tr>
         </thead>
         <tbody id="esso-table"></tbody>
@@ -304,14 +317,19 @@ td.pts-cut { font-weight: 700; color: #15803d; }
   </div>
 </div>
 
-<!-- 歷史紀錄 Modal（接駁 snapshots tab） -->
+<!-- 歷史紀錄 Modal -->
 <div class="modal-overlay" id="historyModal">
   <div class="modal">
-    <h3>📜 歷史紀錄 (snapshots)</h3>
-    <div id="historyListContainer" style="font-size:12px;color:#666;">載入中...</div>
-    <div class="modal-buttons">
+    <h3>📜 歷史紀錄</h3>
+    <div class="modal-top-actions">
       <button class="btn-small" onclick="returnToLive()">返回最新</button>
       <button class="btn-cancel" onclick="closeModal('historyModal')">關閉</button>
+    </div>
+    <div id="historyListContainer" style="font-size:12px;color:#666;">載入中...</div>
+    <div class="pagination-bar" id="historyPagination" style="display:none;">
+      <button class="btn-small" id="prevPageBtn" onclick="changeHistoryPage(-1)">上一頁</button>
+      <span id="historyPageInfo">第 1 / 1 頁</span>
+      <button class="btn-small" id="nextPageBtn" onclick="changeHistoryPage(1)">下一頁</button>
     </div>
   </div>
 </div>
@@ -320,11 +338,12 @@ td.pts-cut { font-weight: 700; color: #15803d; }
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
 // 寫死最新 Apps Script Web App /exec 網址
-const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyf8woovCWk5tGxbuuSJMc1aBq4_PlLH2TzyIOSxpb9z6xob6udvFD9RXk9KIY5pARC/exec';
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzLvx11auawiA5VkZsfJD3WPlkMIxQqYd1CwdDT5BJyGzzfuqbmVeaYLWM1A_tHx8/exec';
 
 const CACHE_KEY = 'oil_calc_preview_v8_cache';
 const UPDATE_DATE_KEY = 'oil_last_update_date_v2';
 const LEGACY_GAS_URL_KEY = 'oil_gas_webapp_url_v1';
+const HISTORY_PAGE_SIZE = 10;
 
 const COLUMNS = [
   'station','day_type','free_upgrade','discount_per_l','spend_min','gift_amt',
@@ -337,6 +356,7 @@ const COLUMNS = [
 let liveRows = [];
 let liveDate = localStorage.getItem(UPDATE_DATE_KEY) || '';
 let loadedSnapshots = [];
+let historyPage = 1;
 let lastPriceAlertKey = '';
 
 try { localStorage.removeItem(LEGACY_GAS_URL_KEY); } catch (_) {}
@@ -371,9 +391,12 @@ function brandLogoHtml(station, size = 20, darkBg = false) {
 }
 
 function renderBrandHeaders() {
-  document.getElementById('caltex-logo-header').innerHTML = brandLogoHtml('Caltex', 24, false);
-  document.getElementById('shell-logo-header').innerHTML = brandLogoHtml('Shell', 24, false);
-  document.getElementById('esso-logo-header').innerHTML = brandLogoHtml('Esso', 24, false);
+  document.getElementById('caltex-logo-header').innerHTML =
+    `${brandLogoHtml('Caltex', 48, false)}<span class="brand-name-text">Caltex</span>`;
+  document.getElementById('shell-logo-header').innerHTML =
+    `${brandLogoHtml('Shell', 48, false)}<span class="brand-name-text">Shell</span>`;
+  document.getElementById('esso-logo-header').innerHTML =
+    `${brandLogoHtml('Esso', 48, false)}<span class="brand-name-text">Esso</span>`;
 }
 
 function toNum(v) {
@@ -430,7 +453,7 @@ function renderTop3(rows) {
       <div class="top3-top">
         <div class="top3-head">
           <span class="top3-medal">${medal}</span>
-          <div class="top3-brand-row">${brandLogoHtml(item.station, 17, true)}</div>
+          <div class="top3-brand-row">${brandLogoHtml(item.station, 34, true)}</div>
         </div>
         <div class="top3-day">${item.day_type || '-'}</div>
         <div class="top3-promo">${item.note || ''}</div>
@@ -446,7 +469,7 @@ function renderTop3(rows) {
           <span class="top3-disc">(${fmtDisc(item.disc)})</span>
         </div>
         <div class="top3-line pts">
-          <span class="top3-label">折實連積分</span>
+          <span class="top3-label">連積分</span>
           <span class="top3-val">$${fmt(item.disc_price_point)}</span>
           <span class="top3-disc">(${fmtDisc(item.disc_point)})</span>
         </div>
@@ -478,13 +501,21 @@ function renderBrand(brandKey, stationName, rows, globalMinPay) {
         <td class="promo">${r.note || ''}</td>
         <td class="num">${fmtSpend(r.spend_min)}</td>
         <td class="num">${fmtVol(r.volume_total)}</td>
-        <td class="num nop-price ${bestCls}">$${fmt(r.disc_price)}</td>
-        <td class="num nop-cut ${bestCls}">${fmtDisc(r.disc)}</td>
-        <td class="num pts-price">$${fmt(r.disc_price_point)}</td>
-        <td class="num pts-cut">${fmtDisc(r.disc_point)}</td>
+        <td class="num ${bestCls}">
+          <div class="price-stack">
+            <span class="price-main">$${fmt(r.disc_price)}</span>
+            <span class="price-sub">(${fmtDisc(r.disc)})</span>
+          </div>
+        </td>
+        <td class="num">
+          <div class="price-stack">
+            <span class="price-main">$${fmt(r.disc_price_point)}</span>
+            <span class="price-sub">(${fmtDisc(r.disc_point)})</span>
+          </div>
+        </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="8" style="color:#8e8e93;padding:12px;">暫無數據</td></tr>';
+  }).join('') || '<tr><td colspan="6" style="color:#8e8e93;padding:12px;">暫無數據</td></tr>';
 }
 
 function checkSameBasePriceAlert(rows) {
@@ -596,15 +627,62 @@ async function updatePricesFromCC() {
   }
 }
 
+function renderHistoryPage() {
+  const container = document.getElementById('historyListContainer');
+  const pager = document.getElementById('historyPagination');
+  const pageInfo = document.getElementById('historyPageInfo');
+  const prevBtn = document.getElementById('prevPageBtn');
+  const nextBtn = document.getElementById('nextPageBtn');
+
+  if (!loadedSnapshots.length) {
+    container.innerHTML = '暫無歷史備份紀錄。';
+    pager.style.display = 'none';
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(loadedSnapshots.length / HISTORY_PAGE_SIZE));
+  if (historyPage < 1) historyPage = 1;
+  if (historyPage > totalPages) historyPage = totalPages;
+
+  const start = (historyPage - 1) * HISTORY_PAGE_SIZE;
+  const pageItems = loadedSnapshots.slice(start, start + HISTORY_PAGE_SIZE);
+
+  container.innerHTML = pageItems.map((s, offset) => {
+    const idx = start + offset;
+    return `
+      <div class="history-item">
+        <div class="history-info">
+          <div class="history-time">📅 ${s.version || s.date}</div>
+          <div style="color:#666;font-size:11px;">${s.snapshot_id}</div>
+        </div>
+        <button class="btn-small" onclick="viewSnapshot(${idx})">查看</button>
+      </div>
+    `;
+  }).join('');
+
+  pager.style.display = 'flex';
+  pageInfo.textContent = `第 ${historyPage} / ${totalPages} 頁`;
+  prevBtn.disabled = historyPage <= 1;
+  nextBtn.disabled = historyPage >= totalPages;
+}
+
+function changeHistoryPage(delta) {
+  historyPage += delta;
+  renderHistoryPage();
+}
+
 async function openHistoryModal() {
   document.getElementById('historyModal').classList.add('open');
   const container = document.getElementById('historyListContainer');
+  const pager = document.getElementById('historyPagination');
   const gasUrl = getGasUrl();
   if (!gasUrl || gasUrl.includes('你的最新部署ID')) {
     container.innerHTML = '請先喺 index.html 填好 GAS_WEBAPP_URL。';
+    pager.style.display = 'none';
     return;
   }
   container.innerHTML = '載入中...';
+  pager.style.display = 'none';
   try {
     const sep = gasUrl.includes('?') ? '&' : '?';
     const res = await fetch(`${gasUrl}${sep}action=list_snapshots&_t=${Date.now()}`, { redirect: 'follow' });
@@ -619,20 +697,8 @@ async function openHistoryModal() {
     }
 
     loadedSnapshots = data.snapshots || [];
-    if (!loadedSnapshots.length) {
-      container.innerHTML = '暫無歷史備份紀錄。';
-      return;
-    }
-
-    container.innerHTML = loadedSnapshots.map((s, idx) => `
-      <div class="history-item">
-        <div class="history-info">
-          <div class="history-time">📅 ${s.version || s.date}</div>
-          <div style="color:#666;font-size:11px;">${s.snapshot_id}</div>
-        </div>
-        <button class="btn-small" onclick="viewSnapshot(${idx})">查看</button>
-      </div>
-    `).join('');
+    historyPage = 1;
+    renderHistoryPage();
   } catch (err) {
     container.innerHTML = `讀取失敗：${err.message}`;
   }
