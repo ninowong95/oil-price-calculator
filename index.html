@@ -89,40 +89,50 @@ body {
   gap: 6px;
   border: 1px solid #3a3a3c;
 }
-/* 只有第一名較高，第二與第三名高度一致 */
+/* 只有第一名較高；第二與第三名固定同高，唔會因多字撐高 */
 .top3-col.rank-1 {
-  min-height: 292px;
+  height: 330px;
   background: #323026;
   border: 2px solid #ffd700;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
 }
 .top3-col.rank-2,
 .top3-col.rank-3 {
-  min-height: 258px;
+  height: 292px;
 }
-.top3-top { display: flex; flex-direction: column; gap: 4px; }
+.top3-top { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .top3-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .top3-medal { font-size: 20px; line-height: 1.1; }
 .top3-col.rank-1 .top3-medal { font-size: 24px; }
 .top3-brand-row { display: flex; align-items: center; justify-content: center; min-height: 36px; }
-.top3-day { font-size: 13px; color: #d1d1d6; font-weight: 700; text-align: center; }
+.top3-day {
+  font-size: 13px; color: #d1d1d6; font-weight: 700; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .top3-promo {
-  font-size: 11.5px; color: #f2f2f7; line-height: 1.25; text-align: center;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 11px; color: #f2f2f7; line-height: 1.25; text-align: center;
+  height: 3.75em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .top3-meta {
   display: flex; justify-content: space-around; gap: 2px;
-  font-size: 10.5px; color: #e5e5ea; background: rgba(255,255,255,0.06);
-  border-radius: 6px; padding: 4px 3px; text-align: center;
+  font-size: 10px; color: #e5e5ea; background: rgba(255,255,255,0.06);
+  border-radius: 6px; padding: 4px 2px; text-align: center; white-space: nowrap;
 }
 .top3-bottom { display: flex; flex-direction: column; gap: 5px; }
 .top3-line { padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; }
 .top3-label { font-size: 10.5px; opacity: 0.9; display: block; }
 .top3-val { font-size: 13px; font-weight: 800; white-space: nowrap; display: block; }
-.top3-col.rank-1 .top3-val { font-size: 14px; }
 .top3-disc { font-size: 11.5px; font-weight: 700; white-space: nowrap; display: block; }
-.top3-line.nop { color: #30d158; } /* 實付：綠色 */
-.top3-line.pts { color: #ffd60a; } /* 連積分：黃色 */
+
+/* 實付（綠色）：加大價錢同折扣字體 */
+.top3-line.nop { color: #30d158; }
+.top3-line.nop .top3-val { font-size: 16.5px; letter-spacing: -0.2px; }
+.top3-col.rank-1 .top3-line.nop .top3-val { font-size: 18px; }
+.top3-line.nop .top3-disc { font-size: 13.5px; }
+
+/* 連積分（黃色） */
+.top3-line.pts { color: #ffd60a; }
 
 /* 第二行：滿版單張水平滑動 */
 .brands-container {
@@ -478,7 +488,7 @@ function renderTop3(rows) {
   `).join('');
 }
 
-function renderBrand(brandKey, stationName, rows, globalMinPay) {
+function renderBrand(brandKey, stationName, rows, globalMinPay, globalMinPts) {
   const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
   const first = list[0] || {};
   document.getElementById(`${brandKey}-pPremium`).textContent = fmt(first.premium_price);
@@ -490,10 +500,15 @@ function renderBrand(brandKey, stationName, rows, globalMinPay) {
 
   document.getElementById(`${brandKey}-table`).innerHTML = list.map(r => {
     const payP = toNum(r.disc_price);
+    const ptsP = toNum(r.disc_price_point);
+
     const isBrandBest = brandPayPrices.length > 0 && payP !== null && Math.abs(payP - minPay) < 1e-6;
-    const isGlobalBest = globalMinPay !== null && payP !== null && Math.abs(payP - globalMinPay) < 1e-6;
+    const isGlobalBestPay = globalMinPay !== null && payP !== null && Math.abs(payP - globalMinPay) < 1e-6;
+    const isGlobalBestPts = globalMinPts !== null && ptsP !== null && Math.abs(ptsP - globalMinPts) < 1e-6;
+
     const bg = payP !== null ? heatColor(maxPay > minPay ? (payP - minPay) / (maxPay - minPay) : 0) : 'transparent';
-    const bestCls = isGlobalBest ? 'global-best-text' : '';
+    const bestPayCls = isGlobalBestPay ? 'global-best-text' : '';
+    const bestPtsCls = isGlobalBestPts ? 'global-best-text' : '';
 
     return `
       <tr class="${isBrandBest ? 'brand-best-row' : ''}" style="background:${bg};">
@@ -501,13 +516,13 @@ function renderBrand(brandKey, stationName, rows, globalMinPay) {
         <td class="promo">${r.note || ''}</td>
         <td class="num">${fmtSpend(r.spend_min)}</td>
         <td class="num">${fmtVol(r.volume_total)}</td>
-        <td class="num ${bestCls}">
+        <td class="num ${bestPayCls}">
           <div class="price-stack">
             <span class="price-main">$${fmt(r.disc_price)}</span>
             <span class="price-sub">(${fmtDisc(r.disc)})</span>
           </div>
         </td>
-        <td class="num">
+        <td class="num ${bestPtsCls}">
           <div class="price-stack">
             <span class="price-main">$${fmt(r.disc_price_point)}</span>
             <span class="price-sub">(${fmtDisc(r.disc_point)})</span>
@@ -541,11 +556,14 @@ function checkSameBasePriceAlert(rows) {
 
 function renderAll(rows) {
   const allPay = rows.map(r => toNum(r.disc_price)).filter(v => v !== null);
+  const allPts = rows.map(r => toNum(r.disc_price_point)).filter(v => v !== null);
   const globalMinPay = allPay.length ? Math.min(...allPay) : null;
+  const globalMinPts = allPts.length ? Math.min(...allPts) : null;
+
   renderTop3(rows);
-  renderBrand('caltex', 'Caltex', rows, globalMinPay);
-  renderBrand('shell', 'Shell', rows, globalMinPay);
-  renderBrand('esso', 'Esso', rows, globalMinPay);
+  renderBrand('caltex', 'Caltex', rows, globalMinPay, globalMinPts);
+  renderBrand('shell', 'Shell', rows, globalMinPay, globalMinPts);
+  renderBrand('esso', 'Esso', rows, globalMinPay, globalMinPts);
   checkSameBasePriceAlert(rows);
 }
 
