@@ -59,7 +59,7 @@ body {
 .top-bar-btn.primary { background-color: var(--primary); color: #fff; }
 .top-bar-btn:disabled { opacity: 0.6; }
 
-/* 第一行：頒獎台式 Top 3（收窄空位） */
+/* 第一行：頒獎台式 Top 3 */
 .top3-card {
   background: #1c1c1e;
   color: #fff;
@@ -232,10 +232,10 @@ th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0
 th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
 
 col.c-day   { width: 14%; }
-col.c-promo { width: 25%; }
-col.c-spend { width: 13%; }
-col.c-vol   { width: 12%; }
-col.c-nop   { width: 18%; }
+col.c-promo { width: 24%; }
+col.c-spend { width: 12%; }
+col.c-vol   { width: 11%; }
+col.c-nop   { width: 21%; }
 col.c-pts   { width: 18%; }
 
 tr.brand-best-row td { border-top: 2.5px solid #16a34a; border-bottom: 2.5px solid #16a34a; }
@@ -245,7 +245,18 @@ tr.brand-best-row td:last-child { border-right: 2.5px solid #16a34a; border-top-
 td.day { font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1c1c1e; }
 td.promo { font-size: 10px; color: #1c1c1e; text-align: left; line-height: 1.25; word-break: break-word; }
 td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e; }
-.global-best-text { color: #dc2626 !important; font-weight: 900 !important; }
+
+.price-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.2; color: #1c1c1e; }
+.price-main { font-size: 11px; font-weight: 800; color: #1c1c1e; }
+.price-sub { font-size: 9.5px; font-weight: 600; color: #1c1c1e; }
+
+/* 實付同其折扣字體加大 */
+.price-stack.nop-stack .price-main { font-size: 13.5px; font-weight: 800; }
+.price-stack.nop-stack .price-sub { font-size: 11px; font-weight: 700; }
+
+.global-best-text,
+.global-best-text .price-main,
+.global-best-text .price-sub { color: #dc2626 !important; font-weight: 900 !important; }
 
 .promo-input {
   display: block; width: 100%; min-width: 0; max-width: 100%; padding: 4px 3px; font-size: 10.5px; border: 1px solid #c7c7cc;
@@ -277,14 +288,18 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 }
 .trend-header {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 7px;
+  padding-bottom: 8px;
   margin-bottom: 8px;
 }
 .trend-header h2 {
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 800;
   margin: 0;
   color: #1c1c1e;
 }
@@ -296,9 +311,10 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 .trend-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  font-size: 11px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
   color: #3a3a3c;
   margin-bottom: 8px;
 }
@@ -324,29 +340,34 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   background: #1c1c1e;
   color: #f2f2f7;
   border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 11.5px;
+  padding: 9px 12px;
+  font-size: 12px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 6px;
+}
+.trend-tooltip-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px 12px;
+}
+.trend-tooltip-row.stations {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,0.12);
 }
 .trend-tooltip-date {
   font-weight: 800;
   color: #ffd60a;
   white-space: nowrap;
 }
-.trend-tooltip-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
 .trend-tooltip-item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
+  font-weight: 600;
 }
 .trend-hit-target {
   cursor: pointer;
@@ -418,7 +439,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   <div class="top3-grid" id="top3Grid"></div>
 </div>
 
-<!-- 第二行：滿版水平滑動 Caltex ➔ Shell ➔ Esso -->
+<!-- 第二行：滿版水平滑動 Caltex ➔ Esso ➔ Shell -->
 <div class="brands-container">
   <div class="brand-card">
     <div class="brand-header">
@@ -451,35 +472,6 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 
   <div class="brand-card">
     <div class="brand-header">
-      <div class="brand-title-box" id="shell-logo-header"></div>
-      <div class="edit-price-actions" id="shell-edit-actions">
-        <button class="edit-btn" onclick="startEditStation('shell', 'Shell')">Edit</button>
-      </div>
-    </div>
-    <div class="company-price-box" id="shell-price-box">
-      <div>特級<span class="price-val" id="shell-pPremium">-</span></div>
-      <div>普通<span class="price-val" id="shell-pStandard">-</span></div>
-    </div>
-    <div id="shell-promo-toolbar"></div>
-    <div class="table-scroll" id="shell-table-wrap">
-      <table>
-        <colgroup>
-          <col class="c-day"><col class="c-promo"><col class="c-spend"><col class="c-vol">
-          <col class="c-nop"><col class="c-pts">
-        </colgroup>
-        <thead>
-          <tr>
-            <th style="text-align:left;">日/活動</th><th style="text-align:left;">優惠方案</th>
-            <th>金額</th><th>油量</th><th>實付</th><th>連優惠</th>
-          </tr>
-        </thead>
-        <tbody id="shell-table"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="brand-card">
-    <div class="brand-header">
       <div class="brand-title-box" id="esso-logo-header"></div>
       <div class="edit-price-actions" id="esso-edit-actions">
         <button class="edit-btn" onclick="startEditStation('esso', 'Esso')">Edit</button>
@@ -506,6 +498,35 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
       </table>
     </div>
   </div>
+
+  <div class="brand-card">
+    <div class="brand-header">
+      <div class="brand-title-box" id="shell-logo-header"></div>
+      <div class="edit-price-actions" id="shell-edit-actions">
+        <button class="edit-btn" onclick="startEditStation('shell', 'Shell')">Edit</button>
+      </div>
+    </div>
+    <div class="company-price-box" id="shell-price-box">
+      <div>特級<span class="price-val" id="shell-pPremium">-</span></div>
+      <div>普通<span class="price-val" id="shell-pStandard">-</span></div>
+    </div>
+    <div id="shell-promo-toolbar"></div>
+    <div class="table-scroll" id="shell-table-wrap">
+      <table>
+        <colgroup>
+          <col class="c-day"><col class="c-promo"><col class="c-spend"><col class="c-vol">
+          <col class="c-nop"><col class="c-pts">
+        </colgroup>
+        <thead>
+          <tr>
+            <th style="text-align:left;">日/活動</th><th style="text-align:left;">優惠方案</th>
+            <th>金額</th><th>油量</th><th>實付</th><th>連優惠</th>
+          </tr>
+        </thead>
+        <tbody id="shell-table"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <!-- 第三行：油價趨勢卡片 -->
@@ -515,10 +536,10 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
     <span class="trend-sub" id="trendMeta">載入歷史數據中...</span>
   </div>
   <div class="trend-legend">
-    <span class="legend-item"><span class="legend-dot" style="background:#1c1c1e;"></span>牌價(最貴特級)</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#007aff;"></span>Esso(最平實付)</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Shell(最平實付)</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>Caltex(最平實付)</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#1c1c1e;"></span>牌價</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>Caltex</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#007aff;"></span>Esso</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Shell</span>
   </div>
   <div class="trend-chart-wrap" id="trendChartContainer">
     <div class="trend-empty">載入中...</div>
@@ -594,8 +615,8 @@ function ymdToDate(ymd) {
   return Number.isNaN(dt.getTime()) ? null : dt;
 }
 
-function fmtShortDate(dt) {
-  return `${dt.getMonth() + 1}/${dt.getDate()}`;
+function fmtDateWithYear(dt) {
+  return `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}`;
 }
 
 function brandLogoHtml(station, size = 20) {
@@ -609,8 +630,8 @@ function brandLogoHtml(station, size = 20) {
 
 function renderBrandHeaders() {
   document.getElementById('caltex-logo-header').innerHTML = `${brandLogoHtml('Caltex', 48)}<span class="brand-name-text">Caltex</span>`;
-  document.getElementById('shell-logo-header').innerHTML = `${brandLogoHtml('Shell', 48)}<span class="brand-name-text">Shell</span>`;
   document.getElementById('esso-logo-header').innerHTML = `${brandLogoHtml('Esso', 48)}<span class="brand-name-text">Esso</span>`;
+  document.getElementById('shell-logo-header').innerHTML = `${brandLogoHtml('Shell', 48)}<span class="brand-name-text">Shell</span>`;
 }
 
 function toNum(v) {
@@ -969,8 +990,18 @@ function renderBrand(brandKey, stationName, rows, globalMinPay, globalMinPts) {
         <td class="promo">${escapeHtml(r.note || '')}</td>
         <td class="num">${fmtSpend(r.spend_min)}</td>
         <td class="num">${fmtVol(r.volume_total)}</td>
-        <td class="num ${bestPayCls}">$${fmt(r.disc_price)}</td>
-        <td class="num ${bestPtsCls}">$${fmt(r.disc_price_point)}</td>
+        <td class="num ${bestPayCls}">
+          <div class="price-stack nop-stack">
+            <span class="price-main">$${fmt(r.disc_price)}</span>
+            <span class="price-sub">(${fmtDisc(r.disc)})</span>
+          </div>
+        </td>
+        <td class="num ${bestPtsCls}">
+          <div class="price-stack">
+            <span class="price-main">$${fmt(r.disc_price_point)}</span>
+            <span class="price-sub">(${fmtDisc(r.disc_point)})</span>
+          </div>
+        </td>
       </tr>
     `;
   }).join('');
@@ -984,8 +1015,8 @@ function renderAll(rows) {
   const globalMinPts = allPts.length ? Math.min(...allPts) : null;
 
   renderBrand('caltex', 'Caltex', rows, globalMinPay, globalMinPts);
-  renderBrand('shell', 'Shell', rows, globalMinPay, globalMinPts);
   renderBrand('esso', 'Esso', rows, globalMinPay, globalMinPts);
+  renderBrand('shell', 'Shell', rows, globalMinPay, globalMinPts);
 }
 
 /* ====== 第三行：油價趨勢圖（X 軸按真實時間比例，Y 軸動態範圍） ====== */
@@ -1028,7 +1059,7 @@ function extractTrendPointFromRows(dateYmd, previewRows, pricesRows, savedAt = '
   return {
     ymd: normalizeYmdClient(dateYmd),
     time: dt.getTime(),
-    dateLabel: fmtShortDate(dt),
+    dateLabel: fmtDateWithYear(dt),
     savedAt: String(savedAt || ''),
     board: maxPrem,
     esso: minPayByStation.esso,
@@ -1047,12 +1078,14 @@ function renderTrendTooltipHtml(pt) {
   }
   return `
     <div class="trend-tooltip">
-      <span class="trend-tooltip-date">${escapeHtml(pt.ymd)}</span>
-      <div class="trend-tooltip-items">
+      <div class="trend-tooltip-row">
+        <span class="trend-tooltip-date">${escapeHtml(pt.dateLabel)}</span>
         <span class="trend-tooltip-item"><span class="legend-dot" style="background:#ffffff;"></span>牌價 ${fmtTrendPrice(pt.board)}</span>
+      </div>
+      <div class="trend-tooltip-row stations">
+        <span class="trend-tooltip-item"><span class="legend-dot" style="background:#dc2626;"></span>Caltex ${fmtTrendPrice(pt.caltex)}</span>
         <span class="trend-tooltip-item"><span class="legend-dot" style="background:#007aff;"></span>Esso ${fmtTrendPrice(pt.esso)}</span>
         <span class="trend-tooltip-item"><span class="legend-dot" style="background:#eab308;"></span>Shell ${fmtTrendPrice(pt.shell)}</span>
-        <span class="trend-tooltip-item"><span class="legend-dot" style="background:#dc2626;"></span>Caltex ${fmtTrendPrice(pt.caltex)}</span>
       </div>
     </div>
   `;
@@ -1114,9 +1147,9 @@ function renderTrendChart() {
   const ySpan = Math.max(1, yMax - yMin);
 
   const W = 360;
-  const H = 210;
+  const H = 212;
   const padL = 38;
-  const padR = 14;
+  const padR = 24;
   const padT = 14;
   const padB = 28;
   const plotW = W - padL - padR;
@@ -1136,28 +1169,34 @@ function renderTrendChart() {
     const y = yOf(val).toFixed(1);
     gridHtml += `
       <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e5ea" stroke-width="1" stroke-dasharray="3,3" />
-      <text x="${padL - 5}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#8e8e93">$${val.toFixed(1)}</text>
+      <text x="${padL - 5}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="#8e8e93">$${val.toFixed(1)}</text>
     `;
   }
 
   let xAxisHtml = '';
-  const maxXTicks = 5;
+  const maxXTicks = 4;
   const shownXs = [];
   if (points.length === 1) {
     const x = xOf(points[0].time);
-    xAxisHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#8e8e93">${points[0].dateLabel}</text>`;
+    xAxisHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="8.5" fill="#8e8e93">${points[0].dateLabel}</text>`;
   } else {
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
       const x = xOf(p.time);
-      const isEdge = i === 0 || i === points.length - 1;
-      const farEnough = shownXs.every(sx => Math.abs(sx - x) >= 48);
-      if (isEdge || (farEnough && shownXs.length < maxXTicks)) {
-        shownXs.push(x);
-        xAxisHtml += `
-          <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />
-          <text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#8e8e93">${p.dateLabel}</text>
-        `;
+      const isFirst = i === 0;
+      const isLast = i === points.length - 1;
+      const farEnough = shownXs.every(sx => Math.abs(sx - x) >= 62);
+      if (isFirst || isLast || (farEnough && shownXs.length < maxXTicks)) {
+        if (isLast && shownXs.some(sx => Math.abs(sx - x) < 56)) {
+          // 保留最後日期標籤並略過太近嘅中間點
+        } else {
+          shownXs.push(x);
+          const anchor = isFirst ? 'start' : (isLast ? 'end' : 'middle');
+          xAxisHtml += `
+            <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />
+            <text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="${anchor}" font-size="8.5" fill="#8e8e93">${p.dateLabel}</text>
+          `;
+        }
       }
     }
   }
@@ -1168,10 +1207,10 @@ function renderTrendChart() {
   `;
 
   const series = [
-    { key: 'board', color: '#1c1c1e' },
-    { key: 'esso',  color: '#007aff' },
-    { key: 'shell', color: '#eab308' },
-    { key: 'caltex', color: '#dc2626' }
+    { key: 'board',  color: '#1c1c1e' },
+    { key: 'caltex', color: '#dc2626' },
+    { key: 'esso',   color: '#007aff' },
+    { key: 'shell',  color: '#eab308' }
   ];
 
   let linesHtml = '';
