@@ -71,18 +71,10 @@ body {
 .top3-card h2 {
   font-size: 15px;
   color: #ffd60a;
-  margin: 0 0 6px 0;
+  margin: 0 0 10px 0;
   text-align: center;
   border-bottom: 1px solid #38383a;
   padding-bottom: 6px;
-}
-.top3-debug {
-  font-size: 9.5px;
-  color: #a1a1aa;
-  text-align: center;
-  line-height: 1.35;
-  margin-bottom: 8px;
-  word-break: break-all;
 }
 .top3-grid { display: flex; align-items: flex-end; gap: 6px; }
 .top3-col {
@@ -301,7 +293,6 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 <!-- 第一行：頒獎台式最平 3 個方案 -->
 <div class="top3-card">
   <h2>🏆 最平 3 個入油方案</h2>
-  <div class="top3-debug" id="top3Debug"></div>
   <div class="top3-grid" id="top3Grid"></div>
 </div>
 
@@ -496,20 +487,11 @@ function parseRowsFromGvizJson(json) {
 }
 
 function renderTop3(rows) {
-  const allRanked = rows
+  const ranked = rows
     .map(r => ({ ...r, _payPrice: toNum(r.disc_price) }))
     .filter(r => r._payPrice !== null)
-    .sort((a, b) => a._payPrice - b._payPrice);
-
-  // 暫時除錯列：顯示頭 5 名實付排序
-  const debugEl = document.getElementById('top3Debug');
-  if (debugEl) {
-    debugEl.textContent = allRanked.slice(0, 5)
-      .map((x, i) => `${i + 1}.${x.station} ${x.day_type}:${x._payPrice.toFixed(3)}`)
-      .join(' | ');
-  }
-
-  const ranked = allRanked.slice(0, 3);
+    .sort((a, b) => a._payPrice - b._payPrice)
+    .slice(0, 3);
 
   const displayOrder = [
     { item: ranked[1], cls: 'rank-2', medal: '🥈' },
