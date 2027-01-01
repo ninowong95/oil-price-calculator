@@ -577,21 +577,21 @@ function renderPromoEditorTable(brandKey) {
 
   toolbar.innerHTML = `
     <div class="promo-edit-toolbar" style="width:100%;">
-      <span>修改 promotion tab 記錄（${state.promos.length} 條）</span>
+      <span>修改 promotions 記錄（${state.promos.length} 條）</span>
       <button class="add-row-btn" onclick="addPromoRow('${brandKey}')">＋ 新增</button>
     </div>
   `;
 
   const rowsHtml = state.promos.map((p, idx) => `
     <tr>
-      <td><input class="promo-input" data-field="day_type" data-idx="${idx}" value="${escapeHtml(p.day_type)}" placeholder="Mon / 平日"></td>
+      <td><input class="promo-input" data-field="day_type" data-idx="${idx}" value="${escapeHtml(p.day_type)}" placeholder="優惠"></td>
       <td><input class="promo-input" data-field="note" data-idx="${idx}" value="${escapeHtml(p.note)}" placeholder="優惠方案"></td>
-      <td><input class="promo-input num" type="number" step="1" data-field="spend_min" data-idx="${idx}" value="${p.spend_min ?? ''}"></td>
-      <td><input class="promo-input num" type="number" step="0.01" data-field="gift_amt" data-idx="${idx}" value="${p.gift_amt ?? ''}"></td>
-      <td><input class="promo-input num" type="number" step="0.01" data-field="discount_per_l" data-idx="${idx}" value="${p.discount_per_l ?? ''}"></td>
-      <td><input class="promo-input num" type="number" step="0.1" data-field="point_mult" data-idx="${idx}" value="${p.point_mult ?? ''}"></td>
+      <td><input class="promo-input num" type="number" step="1" data-field="spend_min" data-idx="${idx}" value="${p.spend_min ?? ''}" placeholder="金額"></td>
+      <td><input class="promo-input num" type="number" step="0.01" data-field="gift_amt" data-idx="${idx}" value="${p.gift_amt ?? ''}" placeholder="送/減"></td>
+      <td><input class="promo-input num" type="number" step="0.01" data-field="discount_per_l" data-idx="${idx}" value="${p.discount_per_l ?? ''}" placeholder="每升減"></td>
+      <td><input class="promo-input num" type="number" step="0.1" data-field="point_mult" data-idx="${idx}" value="${p.point_mult ?? ''}" placeholder="倍積分"></td>
       <td><input type="checkbox" data-field="free_upgrade" data-idx="${idx}" ${p.free_upgrade ? 'checked' : ''}></td>
-      <td><button class="del-row-btn" onclick="removePromoRow('${brandKey}', ${idx})">刪</button></td>
+      <td><button type="button" class="del-row-btn" aria-label="刪除" onclick="removePromoRow('${brandKey}', ${idx})">❌</button></td>
     </tr>
   `).join('');
 
@@ -599,14 +599,14 @@ function renderPromoEditorTable(brandKey) {
     <table class="promo-edit-table" id="${brandKey}-promo-edit-table">
       <thead>
         <tr>
-          <th style="width:110px;text-align:left;">日/活動</th>
-          <th style="width:180px;text-align:left;">優惠方案</th>
-          <th style="width:76px;">金額</th>
-          <th style="width:76px;">送/減</th>
-          <th style="width:76px;">每升減</th>
-          <th style="width:70px;">倍積分</th>
-          <th style="width:62px;">免費升級</th>
-          <th style="width:46px;">刪除</th>
+          <th style="width:74px;text-align:left;">日/活動</th>
+          <th style="width:120px;text-align:left;">優惠方案</th>
+          <th style="width:38px;">金額</th>
+          <th style="width:38px;">送/減</th>
+          <th style="width:40px;">每升減</th>
+          <th style="width:36px;">倍積分</th>
+          <th style="width:34px;">升級</th>
+          <th style="width:30px;">刪</th>
         </tr>
       </thead>
       <tbody>${rowsHtml || '<tr><td colspan="8" style="color:#8e8e93;padding:10px;">暫無優惠記錄，可按「＋ 新增」</td></tr>'}</tbody>
