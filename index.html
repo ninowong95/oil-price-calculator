@@ -89,7 +89,6 @@ body {
   gap: 6px;
   border: 1px solid #3a3a3c;
 }
-/* 只有第一名較高；第二與第三名固定同高，唔會因多字撐高或重疊 */
 .top3-col.rank-1 {
   height: 356px;
   background: #323026;
@@ -166,13 +165,10 @@ body {
 .top3-val { font-size: 13px; font-weight: 800; white-space: nowrap; display: block; }
 .top3-disc { font-size: 11.5px; font-weight: 700; white-space: nowrap; display: block; }
 
-/* 實付（綠色）：加大價錢同折扣字體 */
 .top3-line.nop { color: #30d158; }
 .top3-line.nop .top3-val { font-size: 16.5px; letter-spacing: -0.2px; }
 .top3-col.rank-1 .top3-line.nop .top3-val { font-size: 18px; }
 .top3-line.nop .top3-disc { font-size: 13.5px; }
-
-/* 連積分（黃色） */
 .top3-line.pts { color: #ffd60a; }
 
 /* 第二行：滿版單張水平滑動 */
@@ -204,18 +200,64 @@ body {
 }
 .brand-title-box { display: flex; align-items: center; gap: 10px; }
 .brand-name-text { font-size: 20px; font-weight: 800; color: #1c1c1e; letter-spacing: 0.2px; }
+
+.edit-price-actions { display: flex; align-items: center; gap: 6px; }
+.edit-btn {
+  background: #f2f2f7;
+  color: var(--primary);
+  border: 1px solid #d1d1d6;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.save-btn {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cancel-edit-btn {
+  background: #e5e5ea;
+  color: #1c1c1e;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-btn:disabled, .save-btn:disabled, .cancel-edit-btn:disabled { opacity: 0.5; }
+
 .company-price-box {
   background: #f8f9fa; border-radius: 8px; padding: 7px 10px; margin: 0 2px 8px 2px;
-  display: flex; justify-content: space-around; align-items: center;
+  display: flex; justify-content: space-around; align-items: center; gap: 8px;
   border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: #555;
 }
 .price-val { color: #1c1c1e; font-size: 14px; font-weight: 700; margin-left: 4px; }
+.price-input {
+  width: 78px;
+  margin-left: 6px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c1c1e;
+  background: #fff;
+  border: 1.5px solid var(--primary);
+  border-radius: 6px;
+  text-align: right;
+}
+
 .table-scroll { width: 100%; overflow-x: hidden; }
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; font-size: 10.5px; }
 th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; }
 th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
 
-/* 6 欄比例：日/活動、優惠方案、金額、油量、實付、連優惠 */
 col.c-day   { width: 14%; }
 col.c-promo { width: 25%; }
 col.c-spend { width: 13%; }
@@ -299,8 +341,13 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 <!-- 第二行：滿版水平滑動 Caltex ➔ Shell ➔ Esso -->
 <div class="brands-container">
   <div class="brand-card">
-    <div class="brand-header"><div class="brand-title-box" id="caltex-logo-header"></div></div>
-    <div class="company-price-box">
+    <div class="brand-header">
+      <div class="brand-title-box" id="caltex-logo-header"></div>
+      <div class="edit-price-actions" id="caltex-edit-actions">
+        <button class="edit-btn" onclick="startEditPrices('caltex', 'Caltex')">Edit</button>
+      </div>
+    </div>
+    <div class="company-price-box" id="caltex-price-box">
       <div>特級<span class="price-val" id="caltex-pPremium">-</span></div>
       <div>普通<span class="price-val" id="caltex-pStandard">-</span></div>
     </div>
@@ -322,8 +369,13 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   </div>
 
   <div class="brand-card">
-    <div class="brand-header"><div class="brand-title-box" id="shell-logo-header"></div></div>
-    <div class="company-price-box">
+    <div class="brand-header">
+      <div class="brand-title-box" id="shell-logo-header"></div>
+      <div class="edit-price-actions" id="shell-edit-actions">
+        <button class="edit-btn" onclick="startEditPrices('shell', 'Shell')">Edit</button>
+      </div>
+    </div>
+    <div class="company-price-box" id="shell-price-box">
       <div>特級<span class="price-val" id="shell-pPremium">-</span></div>
       <div>普通<span class="price-val" id="shell-pStandard">-</span></div>
     </div>
@@ -345,8 +397,13 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   </div>
 
   <div class="brand-card">
-    <div class="brand-header"><div class="brand-title-box" id="esso-logo-header"></div></div>
-    <div class="company-price-box">
+    <div class="brand-header">
+      <div class="brand-title-box" id="esso-logo-header"></div>
+      <div class="edit-price-actions" id="esso-edit-actions">
+        <button class="edit-btn" onclick="startEditPrices('esso', 'Esso')">Edit</button>
+      </div>
+    </div>
+    <div class="company-price-box" id="esso-price-box">
       <div>特級<span class="price-val" id="esso-pPremium">-</span></div>
       <div>普通<span class="price-val" id="esso-pStandard">-</span></div>
     </div>
@@ -388,8 +445,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 <script>
 const SHEET_ID = '10xaDrLjM35cAgYknVunHTcpVi9PCmSdQG0XGMfRszoY';
 const TAB_NAME = 'calc_preview';
-// 寫死最新 Apps Script Web App /exec 網址
-const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzLvx11auawiA5VkZsfJD3WPlkMIxQqYd1CwdDT5BJyGzzfuqbmVeaYLWM1A_tHx8/exec';
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbymdzJVZCBJnTfBho5uOFC5q7ctxuIxGL4Jdp2QVvZGVZemeutqTedK-431gyuv0DKH/exec';
 
 const CACHE_KEY = 'oil_calc_preview_v8_cache';
 const UPDATE_DATE_KEY = 'oil_last_update_date_v2';
@@ -409,6 +465,8 @@ let liveDate = localStorage.getItem(UPDATE_DATE_KEY) || '';
 let loadedSnapshots = [];
 let historyPage = 1;
 let lastPriceAlertKey = '';
+let pricesTabMap = {}; // 快取 prices tab 最新牌價：{ caltex: { premium, standard }, ... }
+const editingBrands = {}; // 記錄邊間油公司正在編輯
 
 try { localStorage.removeItem(LEGACY_GAS_URL_KEY); } catch (_) {}
 
@@ -486,6 +544,127 @@ function parseRowsFromGvizJson(json) {
     .filter(r => String(r.station || '').trim() !== '');
 }
 
+function renderPriceBox(brandKey, stationName, rows) {
+  const box = document.getElementById(`${brandKey}-price-box`);
+  if (!box) return;
+
+  const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
+  const first = list[0] || {};
+  const cached = pricesTabMap[brandKey] || {};
+  const premVal = cached.premium != null ? cached.premium : toNum(first.premium_price);
+  const stdVal = cached.standard != null ? cached.standard : toNum(first.standard_price);
+
+  if (editingBrands[brandKey]) {
+    box.innerHTML = `
+      <div>特級<input id="${brandKey}-inputPremium" class="price-input" type="number" step="0.01" inputmode="decimal" value="${premVal != null ? premVal.toFixed(2) : ''}"></div>
+      <div>普通<input id="${brandKey}-inputStandard" class="price-input" type="number" step="0.01" inputmode="decimal" value="${stdVal != null ? stdVal.toFixed(2) : ''}"></div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div>特級<span class="price-val" id="${brandKey}-pPremium">${premVal != null ? premVal.toFixed(2) : '-'}</span></div>
+      <div>普通<span class="price-val" id="${brandKey}-pStandard">${stdVal != null ? stdVal.toFixed(2) : '-'}</span></div>
+    `;
+  }
+}
+
+function setEditActions(brandKey, stationName, isEditing, saving = false) {
+  const el = document.getElementById(`${brandKey}-edit-actions`);
+  if (!el) return;
+  if (isEditing) {
+    el.innerHTML = `
+      <button class="save-btn" ${saving ? 'disabled' : ''} onclick="saveStationPrices('${brandKey}', '${stationName}')">${saving ? '儲存中...' : '儲存'}</button>
+      <button class="cancel-edit-btn" ${saving ? 'disabled' : ''} onclick="cancelEditPrices('${brandKey}', '${stationName}')">取消</button>
+    `;
+  } else {
+    el.innerHTML = `<button class="edit-btn" onclick="startEditPrices('${brandKey}', '${stationName}')">Edit</button>`;
+  }
+}
+
+async function fetchPricesTabMap() {
+  const gasUrl = getGasUrl();
+  if (!gasUrl || gasUrl.includes('你的最新部署ID')) return;
+  try {
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${gasUrl}${sep}action=get_prices&_t=${Date.now()}`, { redirect: 'follow' });
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.prices)) return;
+
+    const map = {};
+    data.prices.forEach(r => {
+      const key = String(r.station || '').trim().toLowerCase();
+      if (!key) return;
+      if (!map[key]) map[key] = {};
+      const grade = String(r.grade || '').trim().toLowerCase();
+      const val = toNum(r.base_price);
+      if (val === null) return;
+      if (grade === 'premium') map[key].premium = val;
+      if (grade === 'standard') map[key].standard = val;
+    });
+    pricesTabMap = map;
+  } catch (_) {}
+}
+
+async function startEditPrices(brandKey, stationName) {
+  editingBrands[brandKey] = true;
+  setEditActions(brandKey, stationName, true, false);
+  renderPriceBox(brandKey, stationName, liveRows);
+
+  // 確保輸入框顯示嘅係 prices tab 最新值
+  await fetchPricesTabMap();
+  if (editingBrands[brandKey]) {
+    renderPriceBox(brandKey, stationName, liveRows);
+  }
+}
+
+function cancelEditPrices(brandKey, stationName) {
+  delete editingBrands[brandKey];
+  setEditActions(brandKey, stationName, false, false);
+  renderPriceBox(brandKey, stationName, liveRows);
+}
+
+async function saveStationPrices(brandKey, stationName) {
+  const gasUrl = getGasUrl();
+  if (!gasUrl || gasUrl.includes('你的最新部署ID')) {
+    alert('請先喺 index.html 填好 GAS_WEBAPP_URL');
+    return;
+  }
+
+  const premInput = document.getElementById(`${brandKey}-inputPremium`);
+  const stdInput = document.getElementById(`${brandKey}-inputStandard`);
+  const premium = toNum(premInput && premInput.value);
+  const standard = toNum(stdInput && stdInput.value);
+
+  if (premium === null || premium <= 0 || standard === null || standard <= 0) {
+    alert('請輸入有效嘅特級及普通牌價');
+    return;
+  }
+
+  setEditActions(brandKey, stationName, true, true);
+  try {
+    const sep = gasUrl.includes('?') ? '&' : '?';
+    const url = `${gasUrl}${sep}action=update_price&station=${encodeURIComponent(stationName)}&premium_price=${encodeURIComponent(premium)}&standard_price=${encodeURIComponent(standard)}&_t=${Date.now()}`;
+    const res = await fetch(url, { redirect: 'follow' });
+    const rawText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(`非 JSON 回應（HTTP ${res.status}）`);
+    }
+    if (!data.ok) throw new Error(data.error || '更新失敗');
+
+    pricesTabMap[stationName.toLowerCase()] = { premium, standard };
+    delete editingBrands[brandKey];
+    setEditActions(brandKey, stationName, false, false);
+    lastPriceAlertKey = '';
+    await loadFromSheet();
+    alert(`✅ 已更新 ${stationName} 牌價（特級 ${premium.toFixed(2)} / 普通 ${standard.toFixed(2)}）`);
+  } catch (err) {
+    alert(`❌ 儲存失敗：${err.message}`);
+    setEditActions(brandKey, stationName, true, false);
+  }
+}
+
 function renderTop3(rows) {
   const ranked = rows
     .map(r => ({ ...r, _payPrice: toNum(r.disc_price) }))
@@ -531,9 +710,7 @@ function renderTop3(rows) {
 
 function renderBrand(brandKey, stationName, rows, globalMinPay, globalMinPts) {
   const list = rows.filter(r => String(r.station).trim().toLowerCase() === stationName.toLowerCase());
-  const first = list[0] || {};
-  document.getElementById(`${brandKey}-pPremium`).textContent = fmt(first.premium_price);
-  document.getElementById(`${brandKey}-pStandard`).textContent = fmt(first.standard_price);
+  renderPriceBox(brandKey, stationName, rows);
 
   const brandPayPrices = list.map(r => toNum(r.disc_price)).filter(v => v !== null);
   const minPay = brandPayPrices.length ? Math.min(...brandPayPrices) : 0;
@@ -675,6 +852,7 @@ async function updatePricesFromCC() {
       localStorage.setItem(UPDATE_DATE_KEY, liveDate);
       setVersionDateDisplay(liveDate);
     }
+    pricesTabMap = {};
     lastPriceAlertKey = '';
     await loadFromSheet();
     alert(`✅ 已備份 (${data.snapshot_version || '-'}) 並更新 ${data.updated_count} 條牌價`);
