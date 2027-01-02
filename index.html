@@ -673,6 +673,11 @@ function requestAdminPin(forcePrompt = false) {
   return pin;
 }
 
+function isPinErrorMessage(msg) {
+  const s = String(msg || '').toLowerCase();
+  return s.includes('pin') || s.includes('密碼') || s.includes('權限');
+}
+
 function setVersionDateDisplay(dateStr) {
   document.getElementById('versionDate').textContent = dateStr || '未有更新';
 }
@@ -921,6 +926,12 @@ function removePromoRow(brandKey, idx) {
 }
 
 async function startEditStation(brandKey, stationName) {
+  const confirmed = confirm('確定要更新優惠資料嗎？');
+  if (!confirmed) return;
+
+  const pin = requestAdminPin(false);
+  if (!pin) return;
+
   const gasUrl = getGasUrl();
   if (!gasUrl || gasUrl.includes('你的最新部署ID')) {
     alert('請先喺 index.html 填好 GAS_WEBAPP_URL');
@@ -929,18 +940,25 @@ async function startEditStation(brandKey, stationName) {
 
   editingState[brandKey] = {
     station: stationName,
+    pin,
     promos: [],
     deletedRowIndices: []
   };
   setEditActions(brandKey, stationName, true, false);
   renderPriceBox(brandKey, stationName, liveRows);
-  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px;">載入 promotions 資料中...</div>';
+  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px;">驗證及載入 promotions 資料中...</div>';
 
   try {
     const sep = gasUrl.includes('?') ? '&' : '?';
-    const res = await fetch(`${gasUrl}${sep}action=get_station_data&station=${encodeURIComponent(stationName)}&_t=${Date.now()}`, { redirect: 'follow' });
+    const res = await fetch(
+      `${gasUrl}${sep}action=get_station_data&station=${encodeURIComponent(stationName)}&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`,
+      { redirect: 'follow' }
+    );
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || '讀取失敗');
+    if (!data.ok) {
+      if (isPinErrorMessage(data.error)) clearSavedPin();
+      throw new Error(data.error || '讀取失敗');
+    }
 
     if (data.premium_price != null && data.standard_price != null) {
       pricesTabMap[brandKey] = { premium: Number(data.premium_price), standard: Number(data.standard_price) };
@@ -976,11 +994,11 @@ async function saveStationEdits(brandKey, stationName) {
     return;
   }
 
-  const confirmed = confirm('確定要更新優惠資料嗎？');
-  if (!confirmed) return;
-
-  let pin = requestAdminPin(false);
-  if (!pin) return;
+  const pin = state.pin || getSavedPin();
+  if (!pin) {
+    alert('PIN 碼已失效，請取消後再按 Edit 重新輸入');
+    return;
+  }
 
   const promos = collectPromoInputs(brandKey);
   setEditActions(brandKey, stationName, true, true);
@@ -1000,7 +1018,7 @@ async function saveStationEdits(brandKey, stationName) {
     let data;
     try { data = JSON.parse(rawText); } catch { throw new Error(`非 JSON 回應（HTTP ${res.status}）`); }
     if (!data.ok) {
-      if (String(data.error || '').includes('PIN')) clearSavedPin();
+      if (isPinErrorMessage(data.error)) clearSavedPin();
       throw new Error(data.error || '儲存失敗');
     }
 
@@ -1461,7 +1479,7 @@ async function updatePricesFromCC() {
     const res = await fetch(`${gasUrl}${sep}action=update_prices&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`, { redirect: 'follow' });
     const data = await res.json();
     if (!data.ok) {
-      if (String(data.error || '').includes('PIN')) clearSavedPin();
+      if (isPinErrorMessage(data.error)) clearSavedPin();
       throw new Error(data.error || '更新失敗');
     }
     pricesTabMap = {};
