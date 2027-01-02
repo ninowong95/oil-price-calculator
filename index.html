@@ -3,19 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>香港三類油站折扣即時比價</title>
+<title>油價計算</title>
 
 <!-- iOS PWA 設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="油價比價">
+<meta name="apple-mobile-web-app-title" content="油價計算">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png?v=1">
 
 <style>
 :root {
+  color-scheme: light dark;
   --primary: #007aff;
   --bg: #f2f2f7;
   --card-bg: #ffffff;
+  --sub-card-bg: #f8f9fa;
+  --text: #1c1c1e;
+  --muted: #8e8e93;
   --border: #e5e5ea;
+  --btn-bg: #e5e5ea;
+  --top3-title: #1c1c1e;
+  --top3-rank1-bg: #fffbe6;
+  --top3-nop: #16a34a;
+  --top3-pts: #b45309;
+  --top3-divider: rgba(0, 0, 0, 0.08);
+  --top3-meta-bg: rgba(0, 0, 0, 0.04);
+  --chart-grid: #e5e5ea;
+  --chart-axis: #c7c7cc;
+  --chart-line-board: #1c1c1e;
+  --chart-tick-x: #f2f2f7;
+  --tooltip-bg: #1c1c1e;
+  --tooltip-text: #f2f2f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card-bg: #1c1c1e;
+    --sub-card-bg: #2c2c2e;
+    --text: #f2f2f7;
+    --muted: #98989d;
+    --border: #38383a;
+    --btn-bg: #2c2c2e;
+    --top3-title: #ffd60a;
+    --top3-rank1-bg: #323026;
+    --top3-nop: #30d158;
+    --top3-pts: #ffd60a;
+    --top3-divider: rgba(255, 255, 255, 0.1);
+    --top3-meta-bg: rgba(255, 255, 255, 0.06);
+    --chart-grid: #2c2c2e;
+    --chart-axis: #48484a;
+    --chart-line-board: #f2f2f7;
+    --chart-tick-x: #2c2c2e;
+    --tooltip-bg: #2c2c2e;
+    --tooltip-text: #f2f2f7;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -26,7 +68,7 @@ body {
   padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom) 8px;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   background-color: var(--bg);
-  color: #1c1c1e;
+  color: var(--text);
 }
 
 .header { text-align: center; padding: 8px 0 4px 0; }
@@ -44,11 +86,11 @@ body {
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
 
-.version-tag { font-size: 12px; color: #8e8e93; font-weight: 600; }
+.version-tag { font-size: 12px; color: var(--muted); font-weight: 600; }
 
 .top-bar-btn {
-  background-color: #e5e5ea;
-  color: #1c1c1e;
+  background-color: var(--btn-bg);
+  color: var(--text);
   border: none;
   padding: 6px 10px;
   font-size: 12px;
@@ -59,45 +101,45 @@ body {
 .top-bar-btn.primary { background-color: var(--primary); color: #fff; }
 .top-bar-btn:disabled { opacity: 0.6; }
 
-/* 第一行：頒獎台式 Top 3 */
+/* 第一行：頒獎台式 Top 3（跟隨深色/淺色模式） */
 .top3-card {
-  background: #1c1c1e;
-  color: #fff;
+  background: var(--card-bg);
+  color: var(--text);
   border-radius: 14px;
   padding: 12px 8px 10px 8px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 .top3-card h2 {
   font-size: 15px;
-  color: #ffd60a;
+  color: var(--top3-title);
   margin: 0 0 10px 0;
   text-align: center;
-  border-bottom: 1px solid #38383a;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 6px;
 }
 .top3-grid { display: flex; align-items: flex-end; gap: 6px; }
 .top3-col {
   flex: 1;
   min-width: 0;
-  background: #2c2c2e;
+  background: var(--sub-card-bg);
   border-radius: 10px 10px 6px 6px;
   padding: 8px 5px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
-  border: 1px solid #3a3a3c;
+  border: 1px solid var(--border);
 }
 .top3-col.rank-1 {
-  min-height: 266px;
-  background: #323026;
+  min-height: 256px;
+  background: var(--top3-rank1-bg);
   border: 2px solid #ffd700;
   box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.25);
 }
 .top3-col.rank-2,
 .top3-col.rank-3 {
-  min-height: 236px;
+  min-height: 226px;
 }
 .top3-top {
   display: flex;
@@ -117,7 +159,7 @@ body {
 .top3-brand-row { display: flex; align-items: center; justify-content: center; min-height: 34px; }
 .top3-day {
   font-size: 13px;
-  color: #d1d1d6;
+  color: var(--text);
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -128,13 +170,17 @@ body {
 }
 .top3-promo {
   font-size: 11px;
-  color: #f2f2f7;
+  color: var(--text);
   line-height: 1.25;
+  height: calc(11px * 1.25 * 2);
+  min-height: calc(11px * 1.25 * 2);
+  max-height: calc(11px * 1.25 * 2);
   text-align: center;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-word;
   flex-shrink: 0;
 }
 .top3-meta {
@@ -142,8 +188,8 @@ body {
   justify-content: space-around;
   gap: 2px;
   font-size: 10px;
-  color: #e5e5ea;
-  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  background: var(--top3-meta-bg);
   border-radius: 6px;
   padding: 4px 2px;
   text-align: center;
@@ -157,16 +203,16 @@ body {
   gap: 5px;
   flex-shrink: 0;
 }
-.top3-line { padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; }
+.top3-line { padding-top: 5px; border-top: 1px solid var(--top3-divider); text-align: center; }
 .top3-label { font-size: 10.5px; opacity: 0.9; display: block; }
 .top3-val { font-size: 13px; font-weight: 800; white-space: nowrap; display: block; }
 .top3-disc { font-size: 11.5px; font-weight: 700; white-space: nowrap; display: block; }
 
-.top3-line.nop { color: #30d158; }
+.top3-line.nop { color: var(--top3-nop); }
 .top3-line.nop .top3-val { font-size: 16.5px; letter-spacing: -0.2px; }
 .top3-col.rank-1 .top3-line.nop .top3-val { font-size: 18px; }
 .top3-line.nop .top3-disc { font-size: 13.5px; }
-.top3-line.pts { color: #ffd60a; }
+.top3-line.pts { color: var(--top3-pts); }
 
 /* 第二行：滿版單張水平滑動 */
 .brands-container {
@@ -196,11 +242,11 @@ body {
   border-bottom: 2px solid var(--border); padding: 0 4px 8px 4px; margin-bottom: 8px;
 }
 .brand-title-box { display: flex; align-items: center; gap: 10px; }
-.brand-name-text { font-size: 20px; font-weight: 800; color: #1c1c1e; letter-spacing: 0.2px; }
+.brand-name-text { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: 0.2px; }
 
 .edit-price-actions { display: flex; align-items: center; gap: 6px; }
 .edit-btn {
-  background: #f2f2f7; color: var(--primary); border: 1px solid #d1d1d6;
+  background: var(--sub-card-bg); color: var(--primary); border: 1px solid var(--border);
   border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .save-btn {
@@ -208,17 +254,17 @@ body {
   border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .cancel-edit-btn {
-  background: #e5e5ea; color: #1c1c1e; border: none;
+  background: var(--btn-bg); color: var(--text); border: none;
   border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .edit-btn:disabled, .save-btn:disabled, .cancel-edit-btn:disabled { opacity: 0.5; }
 
 .company-price-box {
-  background: #f8f9fa; border-radius: 8px; padding: 7px 10px; margin: 0 2px 8px 2px;
+  background: var(--sub-card-bg); border-radius: 8px; padding: 7px 10px; margin: 0 2px 8px 2px;
   display: flex; justify-content: space-around; align-items: center; gap: 8px;
-  border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: #555;
+  border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--muted);
 }
-.price-val { color: #1c1c1e; font-size: 14px; font-weight: 700; margin-left: 4px; }
+.price-val { color: var(--text); font-size: 14px; font-weight: 700; margin-left: 4px; }
 .price-input {
   width: 78px; margin-left: 6px; padding: 4px 6px; font-size: 13px; font-weight: 700;
   color: #1c1c1e; background: #fff; border: 1.5px solid var(--primary); border-radius: 6px; text-align: right;
@@ -228,7 +274,7 @@ body {
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; font-size: 10.5px; }
 table.promo-edit-table { width: 552px; max-width: 552px; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
 th, td { padding: 6px 2px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.06); vertical-align: middle; min-width: 0; overflow: hidden; }
-th { color: #8e8e93; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); font-size: 9.5px; white-space: nowrap; }
 
 col.c-day   { width: 14%; }
 col.c-promo { width: 24%; }
@@ -264,7 +310,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 .promo-input.num { text-align: right; -moz-appearance: textfield; appearance: none; -webkit-appearance: none; }
 .promo-edit-toolbar {
   display: flex; justify-content: space-between; align-items: center;
-  margin: 6px 2px 4px 2px; font-size: 11px; color: #666;
+  margin: 6px 2px 4px 2px; font-size: 11px; color: var(--muted);
 }
 .add-row-btn {
   background: var(--primary); color: #fff; border: none; border-radius: 6px;
@@ -298,7 +344,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   font-size: 18px;
   font-weight: 800;
   margin: 0;
-  color: #1c1c1e;
+  color: var(--text);
   text-align: center;
   white-space: nowrap;
 }
@@ -306,7 +352,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   grid-column: 3;
   justify-self: end;
   font-size: 11px;
-  color: #8e8e93;
+  color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -317,7 +363,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   gap: 8px 14px;
   font-size: 11.5px;
   font-weight: 700;
-  color: #3a3a3c;
+  color: var(--text);
   margin-bottom: 8px;
 }
 .legend-item {
@@ -339,8 +385,8 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 }
 .trend-tooltip {
   margin-top: 8px;
-  background: #1c1c1e;
-  color: #f2f2f7;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 12px;
@@ -378,21 +424,21 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 .trend-empty {
   text-align: center;
   font-size: 12px;
-  color: #8e8e93;
+  color: var(--muted);
   padding: 20px 8px;
 }
 
 /* 歷史紀錄 Modal */
 .modal-overlay {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   display: flex; justify-content: center; align-items: center;
   z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
 }
 .modal-overlay.open { opacity: 1; pointer-events: auto; }
 .modal {
-  background: #fff; width: 92%; max-width: 400px; border-radius: 14px;
-  padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 84vh; overflow-y: auto;
+  background: var(--card-bg); color: var(--text); width: 92%; max-width: 400px; border-radius: 14px;
+  padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); max-height: 84vh; overflow-y: auto;
 }
 .modal h3 { margin: 0 0 10px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .modal-top-actions {
@@ -400,7 +446,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
   margin-bottom: 12px; gap: 8px;
 }
 .history-item {
-  background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--sub-card-bg); border: 1px solid var(--border); border-radius: 8px;
   padding: 9px 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 .history-info { font-size: 12px; }
@@ -408,7 +454,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 .pagination-bar {
   display: flex; justify-content: space-between; align-items: center;
   margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-  font-size: 12px; color: #555;
+  font-size: 12px; color: var(--muted);
 }
 .btn-small {
   background: var(--primary); color: #fff; border: none; padding: 6px 10px;
@@ -416,7 +462,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 }
 .btn-small:disabled { opacity: 0.45; cursor: default; }
 .btn-cancel {
-  background: #e5e5ea; color: #333; border: none; padding: 7px 14px;
+  background: var(--btn-bg); color: var(--text); border: none; padding: 7px 14px;
   border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
 }
 </style>
@@ -424,7 +470,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
 <body>
 
 <div class="header">
-  <h1>⛽ 3大油站每日價錢比價</h1>
+  <h1>⛽ 油價計算</h1>
 </div>
 
 <div class="top-bar">
@@ -538,7 +584,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
     <span class="trend-sub" id="trendMeta">載入歷史數據中...</span>
   </div>
   <div class="trend-legend">
-    <span class="legend-item"><span class="legend-dot" style="background:#1c1c1e;"></span>牌價</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--chart-line-board);"></span>牌價</span>
     <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>Caltex</span>
     <span class="legend-item"><span class="legend-dot" style="background:#007aff;"></span>Esso</span>
     <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Shell</span>
@@ -556,7 +602,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: #1c1c1e
       <button class="btn-small" onclick="returnToLive()">返回最新</button>
       <button class="btn-cancel" onclick="closeModal('historyModal')">關閉</button>
     </div>
-    <div id="historyListContainer" style="font-size:12px;color:#666;">載入中...</div>
+    <div id="historyListContainer" style="font-size:12px;color:var(--muted);">載入中...</div>
     <div class="pagination-bar" id="historyPagination" style="display:none;">
       <button class="btn-small" id="prevPageBtn" onclick="changeHistoryPage(-1)">上一頁</button>
       <span id="historyPageInfo">第 1 / 1 頁</span>
@@ -784,7 +830,7 @@ function renderPromoEditorTable(brandKey) {
           <th style="width:30px;">刪</th>
         </tr>
       </thead>
-      <tbody>${rowsHtml || '<tr><td colspan="8" style="color:#8e8e93;padding:10px;">暫無優惠記錄，可按「＋ 新增」</td></tr>'}</tbody>
+      <tbody>${rowsHtml || '<tr><td colspan="8" style="color:var(--muted);padding:10px;">暫無優惠記錄，可按「＋ 新增」</td></tr>'}</tbody>
     </table>
   `;
 }
@@ -859,7 +905,7 @@ async function startEditStation(brandKey, stationName) {
   };
   setEditActions(brandKey, stationName, true, false);
   renderPriceBox(brandKey, stationName, liveRows);
-  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:#666;padding:4px;">載入 promotions 資料中...</div>';
+  document.getElementById(`${brandKey}-promo-toolbar`).innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px;">載入 promotions 資料中...</div>';
 
   try {
     const sep = gasUrl.includes('?') ? '&' : '?';
@@ -1204,8 +1250,8 @@ function renderTrendChart() {
     const val = yMin + (ySpan * i) / yTicks;
     const y = yOf(val).toFixed(1);
     gridHtml += `
-      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e5ea" stroke-width="1" stroke-dasharray="3,3" />
-      <text x="${padL - 5}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="#8e8e93">$${val.toFixed(1)}</text>
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3" />
+      <text x="${padL - 5}" y="${(parseFloat(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--muted)">$${val.toFixed(1)}</text>
     `;
   }
 
@@ -1214,7 +1260,7 @@ function renderTrendChart() {
   const shownXs = [];
   if (points.length === 1) {
     const x = xOf(points[0].time);
-    xAxisHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="8.5" fill="#8e8e93">${points[0].dateLabel}</text>`;
+    xAxisHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${points[0].dateLabel}</text>`;
   } else {
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
@@ -1229,8 +1275,8 @@ function renderTrendChart() {
           shownXs.push(x);
           const anchor = isFirst ? 'start' : (isLast ? 'end' : 'middle');
           xAxisHtml += `
-            <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#f2f2f7" stroke-width="1" />
-            <text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="${anchor}" font-size="8.5" fill="#8e8e93">${p.dateLabel}</text>
+            <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="var(--chart-tick-x)" stroke-width="1" />
+            <text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="${anchor}" font-size="8.5" fill="var(--muted)">${p.dateLabel}</text>
           `;
         }
       }
@@ -1243,7 +1289,7 @@ function renderTrendChart() {
   `;
 
   const series = [
-    { key: 'board',  color: '#1c1c1e' },
+    { key: 'board',  color: 'var(--chart-line-board)' },
     { key: 'caltex', color: '#dc2626' },
     { key: 'esso',   color: '#007aff' },
     { key: 'shell',  color: '#eab308' }
@@ -1316,8 +1362,8 @@ function renderTrendChart() {
       ${gridHtml}
       ${xAxisHtml}
       ${activeGuideHtml}
-      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#c7c7cc" stroke-width="1" />
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#c7c7cc" stroke-width="1" />
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--chart-axis)" stroke-width="1" />
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--chart-axis)" stroke-width="1" />
       ${linesHtml}
       ${endLogosHtml}
       ${hitTargetsHtml}
