@@ -976,6 +976,9 @@ async function saveStationEdits(brandKey, stationName) {
     return;
   }
 
+  const confirmed = confirm('確定要更新優惠資料嗎？');
+  if (!confirmed) return;
+
   let pin = requestAdminPin(false);
   if (!pin) return;
 
@@ -1442,7 +1445,7 @@ async function loadFromSheet() {
 }
 
 async function updatePricesFromCC() {
-  const confirmed = confirm('確定要更新最新油價同優惠資料嗎？');
+  const confirmed = confirm('確定要更新最新油價嗎？');
   if (!confirmed) return;
 
   const pin = requestAdminPin(false);
