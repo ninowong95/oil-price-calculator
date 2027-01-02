@@ -1407,6 +1407,9 @@ async function loadFromSheet() {
 }
 
 async function updatePricesFromCC() {
+  const confirmed = confirm('確定要更新最新油價同優惠資料嗎？');
+  if (!confirmed) return;
+
   const gasUrl = getGasUrl();
   const btn = document.getElementById('updateBtn');
   const btnText = document.getElementById('btnText');
